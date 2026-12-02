@@ -1,6 +1,7 @@
 module com.teamc.iwish.server {
     requires javafx.controls;
     requires javafx.fxml;
+    requires jdk.httpserver;
 
     opens com.teamc.iwish.server to javafx.fxml;
     exports com.teamc.iwish.server;
