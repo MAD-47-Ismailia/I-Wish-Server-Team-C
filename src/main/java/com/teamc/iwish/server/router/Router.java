@@ -33,10 +33,8 @@ public class Router  implements HttpHandler{
         RequestHandler handler = routes.get(key);       //search in routes 
         if (handler !=null){ handler.handle(exchange); }
         else{
-       
-            
+        System.out.println("route not found");
         }
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
     }
     
     
