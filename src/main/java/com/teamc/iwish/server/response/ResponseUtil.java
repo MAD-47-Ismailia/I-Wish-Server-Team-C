@@ -12,7 +12,7 @@ import java.io.IOException;
  * @author DAR_MR
  */
 public class ResponseUtil {
-    public static void  sendResponse(String response ,int statusCode, HttpExchange exchange ){
+public static void  sendResponse(String response ,int statusCode, HttpExchange exchange ){
         
         try {
 

@@ -17,11 +17,10 @@ public class UserHandler implements RequestHandler{        //just to check serve
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
-        
+
        String response = "{\"status\":\"Server is running\"}";
        ResponseUtil.sendResponse(response, 200, exchange);
         
-       
     }
     
 }

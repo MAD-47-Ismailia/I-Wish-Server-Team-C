@@ -9,7 +9,6 @@ import com.sun.net.httpserver.HttpHandler;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-
 /**
  *
  * @author DAR_MR
@@ -24,7 +23,6 @@ public class Router  implements HttpHandler{
 
         routes.put(key, handler);
     }
-
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         String method = exchange.getRequestMethod();
@@ -35,7 +33,5 @@ public class Router  implements HttpHandler{
         else{
         System.out.println("route not found");
         }
-    }
-    
-    
+    }   
 }

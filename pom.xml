@@ -20,6 +20,11 @@
             <artifactId>javafx-fxml</artifactId>
             <version>21.0.9</version>
         </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.7.8</version>
+        </dependency>
     </dependencies>
     <build>
         <plugins>
@@ -36,7 +41,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>com.teamc.iwish.server.App</mainClass>
+                   <mainClass>com.teamc.iwish.server/com.teamc.iwish.server.App</mainClass>
                 </configuration>
                 <executions>
                     <execution>

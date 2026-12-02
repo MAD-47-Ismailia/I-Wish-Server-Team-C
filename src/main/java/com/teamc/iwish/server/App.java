@@ -1,4 +1,10 @@
+
 package com.teamc.iwish.server;
+
+import com.sun.net.httpserver.HttpServer;
+import com.teamc.iwish.server.handlers.UserHandler;
+import com.teamc.iwish.server.router.Router;
+import com.teamc.iwish.server.DBConnection.DatabaseConnection;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -7,12 +13,16 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.sql.Connection;
+import java.sql.SQLException;
 
 /**
  * JavaFX App
  */
 public class App extends Application {
 
+    private static final int port = 8000;
     private static Scene scene;
 
     @Override
@@ -27,12 +37,44 @@ public class App extends Application {
     }
 
     private static Parent loadFXML(String fxml) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(App.class.getResource(fxml + ".fxml"));
+        FXMLLoader fxmlLoader =new FXMLLoader(App.class.getResource(fxml + ".fxml"));
+                               
         return fxmlLoader.load();
     }
 
-    public static void main(String[] args) {
-        launch();
+    public static void startServer() {
+
+        // Test Database Connection
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            System.out.println("Database connected successfully!");
+
+            } catch (SQLException ex) {
+            System.out.println("Database connection failed: " + ex.getMessage());
+        }
+
+                   try {
+              Router router = new Router();
+            router.addRoute("GET", "/USER", new UserHandler());
+
+            HttpServer myServer = HttpServer.create(
+                    new InetSocketAddress(port), 0
+            );
+
+            myServer.createContext("/", router);
+            myServer.start();
+
+            System.out.println("System is running on port " + port);
+
+        } catch (java.net.BindException ex) {
+             System.out.println("Error: Port " + port + " is already in use");
+
+        } catch (IOException ex) {
+              System.out.println("Server error: " + ex.getMessage());
+        }
     }
 
+    public static void main(String[] args) {
+        startServer();
+         launch();
+    }
 }
