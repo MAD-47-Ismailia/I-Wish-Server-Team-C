@@ -8,6 +8,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.teamc.iwish.server.dto.request.LoginRequest;
+import com.teamc.iwish.server.dto.request.SignupRequest;
 import java.io.IOException;
 
 import com.teamc.iwish.server.models.User;
@@ -31,6 +32,7 @@ public class AuthHandler implements RequestHandler {
     private static final int INTERNAL_SERVER_ERROR = 500;
 
     private static final String LOGIN_PATH = "/auth/login";
+        private static final String SIGNUP_PATH = "/auth/signup";
 
     private static final String DUPLICATE_KEY_ERROR = "23505";
 
@@ -55,6 +57,8 @@ public class AuthHandler implements RequestHandler {
                 case LOGIN_PATH: 
                     handleLogin(exchange);
                     break;
+                case SIGNUP_PATH:
+                    handleSignup(exchange);
                 default: 
                     sendMessage(exchange, "Route not found.", NOT_FOUND);
             }
@@ -80,6 +84,21 @@ public class AuthHandler implements RequestHandler {
                 user,
                 SUCCESS_OK
         );
+    }
+    
+    private void handleSignup(HttpExchange exchange) 
+            throws IOException, SQLException {
+        
+        SignupRequest request = readRequest(exchange, SignupRequest.class);
+        
+        User user = authService.signup(request);
+        
+        sendUserResponse(
+            exchange,
+            "Signup Success",
+            user,
+            SUCCESS_OK
+            );
     }
     
     private void sendUserResponse(
