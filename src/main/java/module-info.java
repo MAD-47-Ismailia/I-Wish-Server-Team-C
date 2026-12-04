@@ -7,5 +7,7 @@ module com.teamc.iwish.server {
     requires com.fasterxml.jackson.databind;
     
     opens com.teamc.iwish.server to javafx.fxml;
+    
     exports com.teamc.iwish.server;
+    exports com.teamc.iwish.server.dto.request;
 }
