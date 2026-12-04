@@ -57,4 +57,43 @@ public class UserRepository {
         
         throw new SQLException("User not found.");
     }
+    
+    public User createUser(User user) throws SQLException {
+        String sql = "INSERT INTO users (fullname, username, email, password_hash) " +
+                "VALUES (?, ?, ?, ?) " +
+                "RETURNING id, created_at, updated_at";
+        
+        try(
+                Connection connection = DatabaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql);
+            ) {
+            
+            statement.setString(1, user.getFullname());
+            statement.setString(2, user.getUsername());
+            statement.setString(3, user.getEmail());
+            statement.setString(4, user.getPasswordHash());
+            
+            try (ResultSet result = statement.executeQuery(sql)) {
+                if (result.next()) {
+                    return new User(
+                            result.getInt("id"),
+                            user.getFullname(),
+                            user.getUsername(),
+                            user.getEmail(),
+                            user.getPasswordHash(),
+                            result.getObject(
+                                    "created_at",
+                                    OffsetDateTime.class
+                            ),
+                            result.getObject(
+                                    "updated_at",
+                                    OffsetDateTime.class
+                            )
+                    );
+                }
+            }
+        }
+        
+        throw new SQLException("Failed to create user.");
+    }
 }
