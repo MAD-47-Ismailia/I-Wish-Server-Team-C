@@ -5,6 +5,9 @@ import com.sun.net.httpserver.HttpServer;
 import com.teamc.iwish.server.handlers.UserHandler;
 import com.teamc.iwish.server.router.Router;
 import com.teamc.iwish.server.DBConnection.DatabaseConnection;
+import com.teamc.iwish.server.handlers.AuthHandler;
+import com.teamc.iwish.server.repositories.UserRepository;
+import com.teamc.iwish.server.services.AuthService;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -43,19 +46,26 @@ public class App extends Application {
     }
 
     public static void startServer() {
-
+        
         // Test Database Connection
         try (Connection connection = DatabaseConnection.getConnection()) {
             System.out.println("Database connected successfully!");
 
-            } catch (SQLException ex) {
+        } catch (SQLException ex) {
             System.out.println("Database connection failed: " + ex.getMessage());
         }
 
-                   try {
-              Router router = new Router();
+        try {
+            Router router = new Router();
+            
+            UserRepository userRepository = new UserRepository();
+            AuthService authService = new AuthService(userRepository);
+            AuthHandler authHandler = new AuthHandler(authService);
+            
             router.addRoute("GET", "/USER", new UserHandler());
-
+            router.addRoute("POST", "/auth/login", authHandler);
+            
+            
             HttpServer myServer = HttpServer.create(
                     new InetSocketAddress(port), 0
             );
