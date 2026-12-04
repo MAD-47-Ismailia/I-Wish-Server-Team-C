@@ -12,12 +12,13 @@ import java.io.IOException;
  * @author DAR_MR
  */
 public class ResponseUtil {
-public static void  sendResponse(String response ,int statusCode, HttpExchange exchange ){
+    public static void  sendResponse(String response ,int statusCode, HttpExchange exchange ){
         
         try {
 
-            byte[] bytes=response.getBytes();
+            byte[] bytes = response.getBytes();
             exchange.getResponseHeaders().set("content-Type", "application/json");
+            exchange.sendResponseHeaders(statusCode, bytes.length);
             exchange.getResponseBody().write(bytes);
             exchange.getResponseBody().close();
             
