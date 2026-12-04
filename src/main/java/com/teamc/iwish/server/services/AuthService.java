@@ -31,7 +31,7 @@ public class AuthService {
         signupRequest.username = signupRequest.username.trim();
         signupRequest.email = signupRequest.email.trim();
         
-        String hashedPassword = BCrypt.hashpw(signupRequest.password, BCrypt.gensalt(16));
+        String hashedPassword = BCrypt.hashpw(signupRequest.password, BCrypt.gensalt(8));
         
         User user = new User(
             null,
