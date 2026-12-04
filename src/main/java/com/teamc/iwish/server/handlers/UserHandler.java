@@ -13,8 +13,8 @@ import java.io.IOException;
  *
  * @author DAR_MR
  */
-public class UserHandler implements RequestHandler{        //just to check server working or not
-
+public class UserHandler implements RequestHandler{     
+    //just to check server working or not
     @Override
     public void handle(HttpExchange exchange) throws IOException {
 

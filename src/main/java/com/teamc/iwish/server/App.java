@@ -1,21 +1,22 @@
-
 package com.teamc.iwish.server;
 
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.sql.Connection;
+import java.sql.SQLException;
+
 import com.sun.net.httpserver.HttpServer;
-import com.teamc.iwish.server.handlers.UserHandler;
-import com.teamc.iwish.server.router.Router;
 import com.teamc.iwish.server.DBConnection.DatabaseConnection;
+import com.teamc.iwish.server.handlers.UserHandler;
+import com.teamc.iwish.server.handlers.IWishUsersHandler; // for users table
+import com.teamc.iwish.server.router.Router;
+import com.teamc.iwish.server.handlers.IWishProductsHandler;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-
-import java.io.IOException;
-import java.net.InetSocketAddress;
-import java.sql.Connection;
-import java.sql.SQLException;
 
 /**
  * JavaFX App
@@ -37,8 +38,8 @@ public class App extends Application {
     }
 
     private static Parent loadFXML(String fxml) throws IOException {
-        FXMLLoader fxmlLoader =new FXMLLoader(App.class.getResource(fxml + ".fxml"));
-                               
+        FXMLLoader fxmlLoader = new FXMLLoader(App.class.getResource(fxml + ".fxml"));
+
         return fxmlLoader.load();
     }
 
@@ -48,13 +49,19 @@ public class App extends Application {
         try (Connection connection = DatabaseConnection.getConnection()) {
             System.out.println("Database connected successfully!");
 
-            } catch (SQLException ex) {
+        } catch (SQLException ex) {
             System.out.println("Database connection failed: " + ex.getMessage());
         }
 
-                   try {
-              Router router = new Router();
+        try {
+            Router router = new Router();
             router.addRoute("GET", "/USER", new UserHandler());
+            
+            IWishUsersHandler users = new IWishUsersHandler();
+            router.addRoute("GET", "/users", users);
+            router.addRoute("POST", "/users", users);
+            
+            router.addRoute("GET", "/products", new IWishProductsHandler());
 
             HttpServer myServer = HttpServer.create(
                     new InetSocketAddress(port), 0
@@ -66,15 +73,20 @@ public class App extends Application {
             System.out.println("System is running on port " + port);
 
         } catch (java.net.BindException ex) {
-             System.out.println("Error: Port " + port + " is already in use");
+            System.out.println("Error: Port " + port + " is already in use");
 
         } catch (IOException ex) {
-              System.out.println("Server error: " + ex.getMessage());
+            System.out.println("Server error: " + ex.getMessage());
         }
     }
 
     public static void main(String[] args) {
         startServer();
-         launch();
+        launch();
+    }
+
+    @Override
+    public void stop() {
+        System.exit(0);
     }
 }
