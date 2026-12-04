@@ -36,7 +36,7 @@ public class UserRepository {
                 if (result.next()) {
                     User user = new User(
                             (Integer)result.getInt("id"),
-                            result.getString("fullname"),
+                            result.getString("full_name"),
                             result.getString("username"),
                             result.getString("email"),
                             result.getString("password_hash"),
@@ -59,7 +59,7 @@ public class UserRepository {
     }
     
     public User createUser(User user) throws SQLException {
-        String sql = "INSERT INTO users (fullname, username, email, password_hash) " +
+        String sql = "INSERT INTO users (full_name, username, email, password_hash) " +
                 "VALUES (?, ?, ?, ?) " +
                 "RETURNING id, created_at, updated_at";
         
@@ -73,7 +73,7 @@ public class UserRepository {
             statement.setString(3, user.getEmail());
             statement.setString(4, user.getPasswordHash());
             
-            try (ResultSet result = statement.executeQuery(sql)) {
+            try (ResultSet result = statement.executeQuery()) {
                 if (result.next()) {
                     return new User(
                             result.getInt("id"),

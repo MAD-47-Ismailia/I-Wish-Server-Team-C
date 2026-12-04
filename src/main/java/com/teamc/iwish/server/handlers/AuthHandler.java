@@ -59,6 +59,7 @@ public class AuthHandler implements RequestHandler {
                     break;
                 case SIGNUP_PATH:
                     handleSignup(exchange);
+                    break;
                 default: 
                     sendMessage(exchange, "Route not found.", NOT_FOUND);
             }
