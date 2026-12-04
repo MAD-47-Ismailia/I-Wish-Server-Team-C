@@ -4,7 +4,7 @@
  */
 package com.teamc.iwish.server.router;
 import com.sun.net.httpserver.HttpExchange;
-import java.io.IOException;
+//import java.io.IOException;
 
 /**
  *
@@ -12,6 +12,6 @@ import java.io.IOException;
  */
 public interface RequestHandler {
     void handle(HttpExchange exchange ) 
-           throws  IOException;
+           throws  Exception;
 }
  
