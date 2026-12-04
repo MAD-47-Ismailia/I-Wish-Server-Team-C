@@ -6,6 +6,7 @@ package com.teamc.iwish.server.router;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
+import com.teamc.iwish.server.response.ResponseUtil;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
@@ -29,9 +30,19 @@ public class Router  implements HttpHandler{
         String path=exchange.getRequestURI().getPath();
         String key =method+ " "+path;
         RequestHandler handler = routes.get(key);       //search in routes 
-        if (handler !=null){ handler.handle(exchange); }
+        if (handler !=null){
+        try {
+             handler.handle(exchange);
+            }catch (Exception ex){
+                 ResponseUtil.sendError(500, "Server error: " + ex.getMessage(), exchange);
+
+                    }
+            
+        } 
         else{
         System.out.println("route not found");
+        ResponseUtil.sendError(404, "Not found", exchange);
+
         }
     }   
 }
