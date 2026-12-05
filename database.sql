@@ -15,3 +15,9 @@ CREATE TABLE IF NOT EXISTS products (
     description TEXT,
     price       NUMERIC(10, 2)
 );
+
+CREATE TABLE IF NOT EXISTS wishlist (
+    user_id    INTEGER REFERENCES users(id),
+    product_id INTEGER REFERENCES products(id),
+    PRIMARY KEY (user_id, product_id)
+);
