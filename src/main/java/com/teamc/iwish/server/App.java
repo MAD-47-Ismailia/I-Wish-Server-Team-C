@@ -12,6 +12,7 @@ import com.teamc.iwish.server.handlers.IWishUsersHandler; // for users table
 import com.teamc.iwish.server.router.Router;
 import com.teamc.iwish.server.handlers.IWishProductsHandler;
 import com.teamc.iwish.server.handlers.AuthHandler;
+import com.teamc.iwish.server.handlers.IWishWishlistHandler;
 import com.teamc.iwish.server.repositories.UserRepository;
 import com.teamc.iwish.server.services.AuthService;
 import javafx.application.Application;
@@ -62,8 +63,10 @@ public class App extends Application {
             IWishUsersHandler users = new IWishUsersHandler();
             router.addRoute("GET", "/users", users);
             router.addRoute("POST", "/users", users);
-
             router.addRoute("GET", "/products", new IWishProductsHandler());
+            router.addRoute("GET", "/wishlist", new IWishWishlistHandler());
+            router.addRoute("POST", "/wishlist", new IWishWishlistHandler());
+            router.addRoute("GET", "/user/products", new IWishWishlistHandler());
 
             UserRepository userRepository = new UserRepository();
             AuthService authService = new AuthService(userRepository);
