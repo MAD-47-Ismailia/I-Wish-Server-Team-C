@@ -4,6 +4,7 @@
  */
 package com.teamc.iwish.server.services;
 
+import com.teamc.iwish.server.dto.request.SignupRequest;
 import com.teamc.iwish.server.models.User;
 import com.teamc.iwish.server.repositories.UserRepository;
 import java.sql.SQLException;
@@ -21,6 +22,30 @@ public class AuthService {
         this.userRepo = userRepo;
     }
     
+    public User signup(
+            SignupRequest signupRequest
+    ) throws SQLException {
+        validateUserSignup(signupRequest);
+        
+        signupRequest.fullname = signupRequest.fullname.trim();
+        signupRequest.username = signupRequest.username.trim();
+        signupRequest.email = signupRequest.email.trim();
+        
+        String hashedPassword = BCrypt.hashpw(signupRequest.password, BCrypt.gensalt(8));
+        
+        User user = new User(
+            null,
+            signupRequest.fullname,
+            signupRequest.username,
+            signupRequest.email,
+            hashedPassword,
+            null,
+            null
+            );
+        
+        return userRepo.createUser(user);
+    }
+    
     public User login(
             String identifier,
             String password
@@ -33,6 +58,55 @@ public class AuthService {
         checkUserIntegrity(user, password);
         
         return user.get();
+    }
+    
+    private void validateUserSignup(
+            SignupRequest signupRequest
+        ) throws IllegalArgumentException {
+        
+        validateFullName(signupRequest.fullname);
+        
+        validateUsernameNotBlank(signupRequest.username);
+        validateUsernameAvailablity(signupRequest.username);
+        
+        validateEmailNotBlank(signupRequest.email);
+        validateEmailAvailablity(signupRequest.email);
+        
+        validatePasswordNotBlank(signupRequest.password);
+    }
+    
+    private void validateFullName(
+            String fullname
+    ) {
+        if (fullname == null || fullname.isBlank()) {
+            throw new IllegalArgumentException("Fullname is required");
+        }
+    }
+    
+    private void validateUsernameNotBlank(String username) throws IllegalArgumentException {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("Username is required");
+        }
+    }
+    
+    private void validateUsernameAvailablity(String username) throws IllegalArgumentException {
+        
+    }
+    
+    private void validateEmailNotBlank(String email) throws IllegalArgumentException {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Email is required");
+        }
+    }
+    
+    private void validateEmailAvailablity(String email) throws IllegalArgumentException {
+        
+    }
+    
+    private void validatePasswordNotBlank(String password) throws IllegalArgumentException {
+        if (password == null || password.isBlank()) {
+            throw new IllegalArgumentException("Password is required");
+        }
     }
     
     private void checkLoginNotBlank(String identifier, String password) throws IllegalArgumentException {

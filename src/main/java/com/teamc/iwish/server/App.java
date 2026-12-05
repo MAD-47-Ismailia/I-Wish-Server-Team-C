@@ -69,6 +69,8 @@ public class App extends Application {
             AuthService authService = new AuthService(userRepository);
             AuthHandler authHandler = new AuthHandler(authService);
             router.addRoute("POST", "/auth/login", authHandler);
+            router.addRoute("POST", "/auth/signup", authHandler);
+            
             HttpServer myServer = HttpServer.create(
                     new InetSocketAddress(port), 0
             );
