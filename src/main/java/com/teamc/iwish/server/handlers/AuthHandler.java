@@ -4,17 +4,17 @@
  */
 package com.teamc.iwish.server.handlers;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.sun.net.httpserver.HttpExchange;
+import com.teamc.iwish.server.doa.UserDOA;
 import com.teamc.iwish.server.dto.request.LoginRequest;
 import com.teamc.iwish.server.dto.request.SignupRequest;
-import java.io.IOException;
-
-import com.teamc.iwish.server.models.User;
+import com.teamc.iwish.server.dto.response.UserResponse;
 import com.teamc.iwish.server.response.ResponseUtil;
 import com.teamc.iwish.server.services.AuthService;
 import com.teamc.iwish.server.router.RequestHandler;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.Map;
 /**
@@ -23,170 +23,127 @@ import java.util.Map;
  */
 public class AuthHandler implements RequestHandler {
     
-    private static final int SUCCESS_CREATED = 201;
-    private static final int SUCCESS_OK = 200;
-    private static final int BAD_REQUEST = 400;
-    private static final int NOT_FOUND = 404;
-    private static final int METHOD_NOT_ALLOWED = 405;
-    private static final int CONFLICT = 409;
-    private static final int INTERNAL_SERVER_ERROR = 500;
-
-    private static final String LOGIN_PATH = "/auth/login";
-        private static final String SIGNUP_PATH = "/auth/signup";
-
-    private static final String DUPLICATE_KEY_ERROR = "23505";
-
     private final AuthService authService;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final UserDOA doa = new UserDOA();
     
+    private final Gson gson = new GsonBuilder()
+            .setPrettyPrinting()
+            .create();
+
+    private final String SIGNUP_ROUTE = "/auth/signup";
+    private final String LOGIN_ROUTE = "/auth/login";
+
     public AuthHandler(AuthService authService) {
         this.authService = authService;
     }
-
+    
     @Override
-    public void handle(HttpExchange exchange) throws IOException {
-        
-        if(!isPostRequest(exchange)) {
-            exchange.getResponseHeaders().set("Allow", "POST");
-        }
-        
+    public void handle(HttpExchange exchange) throws Exception {
+        String method = exchange.getRequestMethod();
         String path = exchange.getRequestURI().getPath();
-        
+       
         try {
-            switch(path) {
-                case LOGIN_PATH: 
+            switch (path) {
+                case SIGNUP_ROUTE:
+                        if (!method.equals("POST")) {
+                            methodNotAllowed(exchange);
+                            return;
+                        }
+
+                        handleSignup(exchange);
+                    break;
+                    
+                case LOGIN_ROUTE:
+                    if (!method.equals("POST")) {
+                        methodNotAllowed(exchange);
+                        return;
+                    }
+
                     handleLogin(exchange);
                     break;
-                case SIGNUP_PATH:
-                    handleSignup(exchange);
+                 case "/users":
+                    if (!method.equals("GET")) {
+                        methodNotAllowed(exchange);
+                        return;
+                    }
+
+                    handleGetUsers(exchange);
                     break;
-                default: 
-                    sendMessage(exchange, "Route not found.", NOT_FOUND);
+
+                default:
+                    ResponseUtil.sendResponse(
+                        "{\"error\":\"Endpoint not found\"}",
+                        404,
+                        exchange
+                    );
             }
-        } catch (IllegalArgumentException e) {
-            sendMessage(exchange, e.getMessage(), BAD_REQUEST);
-        } catch (JsonProcessingException e) {
-            e.printStackTrace();
-            sendMessage(exchange, "Invalid JSON request.", BAD_REQUEST);
-        } catch (SQLException exception) {
-            handleDatabaseError(exchange, exception);
+        } catch (SQLException ex) {
+            ResponseUtil.sendResponse("{\"error\":\"Database error\"}", 500, exchange);
         }
-    }
+    }   
     
-    private void handleLogin(HttpExchange exchange) 
-            throws IOException, SQLException {
-        LoginRequest request = readRequest(exchange, LoginRequest.class);
-        
-        User user = authService.login(request.identifier, request.password);
-        
-        sendUserResponse(
-                exchange,
-                "Login Success.",
-                user,
-                SUCCESS_OK
-        );
-    }
-    
-    private void handleSignup(HttpExchange exchange) 
-            throws IOException, SQLException {
-        
-        SignupRequest request = readRequest(exchange, SignupRequest.class);
-        
-        User user = authService.signup(request);
-        
-        sendUserResponse(
-            exchange,
-            "Signup Success",
-            user,
-            SUCCESS_OK
-            );
-    }
-    
-    private void sendUserResponse(
-            HttpExchange exchange,
-            String message,
-            User user,
-            int statusCode
-    ) throws IOException {
+    private void handleSignup(HttpExchange exchange) throws Exception {
 
-        Map<String, Object> response = Map.of(
-                "message", message,
-                "user", createUserResponse(user)
+        String body = new String(
+                exchange.getRequestBody().readAllBytes(),
+                StandardCharsets.UTF_8
         );
 
-        sendJsonResponse(exchange, response, statusCode);
-    }
-    
-    private Map<String, Object> createUserResponse(User user) {
+        SignupRequest request = gson.fromJson(body, SignupRequest.class);
 
-        return Map.of(
-                "id", user.getId(),
-                "fullname", user.getFullname(),
-                "username", user.getUsername(),
-                "email", user.getEmail(),
-                "createdAt", user.getCreatedAt().toString(),
-                "updatedAt", user.getUpdatedAt().toString()
-        );
-    }
-    
-    private void sendMessage(
-            HttpExchange exchange,
-            String message,
-            int statusCode
-    ) throws IOException {
-
-        sendJsonResponse(
-                exchange,
-                Map.of("message", message),
-                statusCode
-        );
-    }
-    
-    private void sendJsonResponse(
-            HttpExchange exchange,
-            Map<String, Object> response,
-            int statusCode
-    ) throws IOException {
+        authService.signup(request);
 
         ResponseUtil.sendResponse(
-                objectMapper.writeValueAsString(response),
-                statusCode,
+                "{\"message\":\"User registered successfully\"}",
+                201,
                 exchange
         );
     }
     
-        private void handleDatabaseError(
-            HttpExchange exchange,
-            SQLException exception
-    ) throws IOException {
+    private void handleLogin(HttpExchange exchange) throws Exception {
 
-        if (DUPLICATE_KEY_ERROR.equals(exception.getSQLState())) {
-            sendMessage(
-                    exchange,
-                    "Username or email already exists.",
-                    CONFLICT
-            );
-            return;
-        }
+        String body = new String(
+                exchange.getRequestBody().readAllBytes(),
+                StandardCharsets.UTF_8
+        );
 
-        System.err.println("Database error: " + exception.getMessage());
+        LoginRequest request = gson.fromJson(body, LoginRequest.class);
 
-        sendMessage(
-                exchange,
-                "Internal server error.",
-                INTERNAL_SERVER_ERROR
+        var user = authService.login(
+                request.identifier,
+                request.password
+        );
+
+        ResponseUtil.sendResponse(
+                gson.toJson(Map.of(
+                        "message", "Login successful",
+                        "user", new UserResponse(
+                                user.getId(),
+                                user.getFullname(),
+                                user.getUsername(),
+                                user.getEmail()
+                        )
+                )),
+                200,
+                exchange
+        );
+    }
+        
+    private void handleGetUsers(HttpExchange exchange) throws Exception {
+
+        ResponseUtil.sendResponse(
+                gson.toJson(authService.getAllUsers()),
+                200,
+                exchange
         );
     }
     
-    private <T>T readRequest(HttpExchange exchange, Class<T> requestType) 
-            throws IOException {
-        return objectMapper.readValue(
-                exchange.getRequestBody(),
-                requestType
+    private void methodNotAllowed(HttpExchange exchange) throws Exception {
+
+        ResponseUtil.sendResponse(
+                "{\"error\":\"Method not allowed\"}",
+                405,
+                exchange
         );
-    }
-    
-    private boolean isPostRequest(HttpExchange exchange) {
-        return "POST".equalsIgnoreCase(exchange.getRequestMethod());
     }
 }
