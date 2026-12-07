@@ -4,19 +4,64 @@
  */
 package com.teamc.iwish.server.model;
 
+import java.time.OffsetDateTime;
+
 /**
  *
- * @author MGamal
+ * @author youssefmohamed
  */
-
 public class User {
-    int id;
-    String fullName;
-    String username;
-    String email;
-
-    public int getId() { return id; }
-    public String getFullName() { return fullName; }
-    public String getUsername() { return username; }
-    public String getEmail() { return email; }
+    private Integer id;
+    private String fullname;
+    private String username;
+    private String email;
+    private String passwordHash;
+    private OffsetDateTime createdAt;
+    private OffsetDateTime updatedAt;
+    
+    public User(
+            Integer id,
+            String fullname,
+            String username,
+            String email,
+            String passwordHash,
+            OffsetDateTime createdAt,
+            OffsetDateTime updatedAt
+    ) {
+        this.id = id;
+        this.fullname = fullname;
+        this.username = username;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
+    
+    public Integer getId() {
+        return this.id;
+    }
+    
+    public String getFullname() {
+        return this.fullname;
+    }
+    
+    public String getUsername() {
+        return this.username;
+    }
+    
+    public String getEmail() {
+        return this.email;
+    }
+    
+    public String getPasswordHash() {
+        return this.passwordHash;
+    }
+    
+    public OffsetDateTime getCreatedAt() {
+        return this.createdAt;
+    }
+    
+    public OffsetDateTime getUpdatedAt() {
+        return this.updatedAt;
+    }
 }
