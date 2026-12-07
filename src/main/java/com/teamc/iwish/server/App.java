@@ -7,12 +7,11 @@ import java.sql.SQLException;
 
 import com.sun.net.httpserver.HttpServer;
 import com.teamc.iwish.server.DBConnection.DatabaseConnection;
+import com.teamc.iwish.server.doa.UserDOA;
 import com.teamc.iwish.server.handlers.UserHandler;
-import com.teamc.iwish.server.handlers.IWishUsersHandler; // for users table
 import com.teamc.iwish.server.router.Router;
 import com.teamc.iwish.server.handlers.IWishProductsHandler;
 import com.teamc.iwish.server.handlers.AuthHandler;
-import com.teamc.iwish.server.repositories.UserRepository;
 import com.teamc.iwish.server.services.AuthService;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -59,17 +58,14 @@ public class App extends Application {
             Router router = new Router();
             router.addRoute("GET", "/USER", new UserHandler());
 
-            IWishUsersHandler users = new IWishUsersHandler();
-            router.addRoute("GET", "/users", users);
-            router.addRoute("POST", "/users", users);
-
             router.addRoute("GET", "/products", new IWishProductsHandler());
-
-            UserRepository userRepository = new UserRepository();
-            AuthService authService = new AuthService(userRepository);
+            UserDOA userDOA = new UserDOA();
+            AuthService authService = new AuthService(userDOA);
             AuthHandler authHandler = new AuthHandler(authService);
+            
             router.addRoute("POST", "/auth/login", authHandler);
             router.addRoute("POST", "/auth/signup", authHandler);
+            router.addRoute("GET", "/users", authHandler);
             
             HttpServer myServer = HttpServer.create(
                     new InetSocketAddress(port), 0
