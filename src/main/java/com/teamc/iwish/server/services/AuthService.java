@@ -4,9 +4,12 @@
  */
 package com.teamc.iwish.server.services;
 
-import com.teamc.iwish.server.models.User;
-import com.teamc.iwish.server.repositories.UserRepository;
+import com.teamc.iwish.server.doa.UserDOA;
+import com.teamc.iwish.server.dto.request.SignupRequest;
+import com.teamc.iwish.server.model.User;
 import java.sql.SQLException;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -15,10 +18,34 @@ import org.mindrot.jbcrypt.BCrypt;
  * @author youssefmohamed
  */
 public class AuthService {
-    private final UserRepository userRepo;
+    private final UserDOA userDOA;
     
-    public AuthService(UserRepository userRepo) {
-        this.userRepo = userRepo;
+    public AuthService(UserDOA userRepo) {
+        this.userDOA = userRepo;
+    }
+    
+    public User signup(
+            SignupRequest signupRequest
+    ) throws SQLException {
+        validateUserSignup(signupRequest);
+        
+        signupRequest.fullname = signupRequest.fullname.trim();
+        signupRequest.username = signupRequest.username.trim();
+        signupRequest.email = signupRequest.email.trim();
+        
+        String hashedPassword = BCrypt.hashpw(signupRequest.password, BCrypt.gensalt(8));
+        
+        User user = new User(
+            null,
+            signupRequest.fullname,
+            signupRequest.username,
+            signupRequest.email,
+            hashedPassword,
+            null,
+            null
+            );
+        
+        return userDOA.create(user);
     }
     
     public User login(
@@ -28,11 +55,68 @@ public class AuthService {
         
         checkLoginNotBlank(identifier, password);
         
-        Optional<User> user = userRepo.findByEmailOrUsername(identifier);
+        Optional<User> user = userDOA.findByEmailOrUsername(identifier);
         
         checkUserIntegrity(user, password);
         
         return user.get();
+    }
+    
+    public List<Map<String, Object>> getAllUsers() throws SQLException {
+        return userDOA.findAll();
+    }
+    
+    private void validateUserSignup(SignupRequest signupRequest) 
+            throws SQLException {
+        
+        validateFullName(signupRequest.fullname);
+        
+        validateUsernameNotBlank(signupRequest.username);
+        validateUsernameAvailablity(signupRequest.username);
+        
+        validateEmailNotBlank(signupRequest.email);
+        validateEmailAvailablity(signupRequest.email);
+        
+        validatePasswordNotBlank(signupRequest.password);
+    }
+    
+    private void validateFullName(String fullname) {
+        if (fullname == null || fullname.isBlank()) {
+            throw new IllegalArgumentException("Fullname is required");
+        }
+    }
+    
+    private void validateUsernameNotBlank(String username) throws IllegalArgumentException {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("Username is required");
+        }
+    }
+    
+    private void validateUsernameAvailablity(String username)
+            throws SQLException {
+
+        if (userDOA.existsByUsername(username)) {
+            throw new IllegalArgumentException("Username already exists.");
+        }
+    }    
+    private void validateEmailNotBlank(String email) throws IllegalArgumentException {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Email is required");
+        }
+    }
+    
+    private void validateEmailAvailablity(String email)
+            throws SQLException {
+
+        if (userDOA.existsByEmail(email)) {
+            throw new IllegalArgumentException("Email already exists.");
+        }
+    }    
+    
+    private void validatePasswordNotBlank(String password) throws IllegalArgumentException {
+        if (password == null || password.isBlank()) {
+            throw new IllegalArgumentException("Password is required");
+        }
     }
     
     private void checkLoginNotBlank(String identifier, String password) throws IllegalArgumentException {

@@ -27,22 +27,19 @@ public class Router  implements HttpHandler{
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         String method = exchange.getRequestMethod();
-        String path=exchange.getRequestURI().getPath();
-        String key =method+ " "+path;
+        String path = exchange.getRequestURI().getPath();
+        String key = method+ " "+path;
         RequestHandler handler = routes.get(key);       //search in routes 
         if (handler !=null){
-        try {
-             handler.handle(exchange);
-            }catch (Exception ex){
-                 ResponseUtil.sendError(500, "Server error: " + ex.getMessage(), exchange);
-
-                    }
-            
-        } 
+            try {
+                 handler.handle(exchange);
+            } catch (Exception ex){
+                ResponseUtil.sendError(500, "Server error: " + ex.getMessage(), exchange);
+            }   
+        }
         else{
-        System.out.println("route not found");
-        ResponseUtil.sendError(404, "Not found", exchange);
-
+            System.out.println("route not found");
+            ResponseUtil.sendError(404, "Not found", exchange);
         }
     }   
 }
