@@ -4,6 +4,7 @@
  */
 package com.teamc.iwish.server.DBConnection;
 import com.teamc.iwish.server.doa.ProductDOA;
+import com.teamc.iwish.server.doa.WishListDOA;
 import java.sql.SQLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,20 +30,26 @@ public class QRunnerTest {
 //        System.out.println("Update Failed " + ex.getMessage());
 //        }
     
-           QRunner db = new QRunner();
+//           QRunner db = new QRunner();
 //            db.execute("ALTER TABLE users RENAME COLUMN name TO full_name");
 //             db.execute("ALTER TABLE users ADD COLUMN username VARCHAR(50)");
-//              System.out.println(db.query("SELECT * FROM users"));
+//              System.out.println(db.query("SELECT * FROM wishlist"));
+//              System.out.println(db.query("SELECT id, full_name FROM users"));
+//              System.out.println(db.query("SELECT id, name FROM products"));
 
 //        db.execute(Files.readString(Path.of("database.sql")));
 //        System.out.println("database.sql done");
 //
-//        db.execute(Files.readString(Path.of("seed.sql")));
+//        db.execute(Files.readString(Path.of("seed.sql")));  // for seeding database anytime
 //        System.out.println("seed.sql done");
 //
 //        System.out.println(db.query("SELECT * FROM users"));
 //        System.out.println(db.query("SELECT * FROM products"));
-            System.out.println(new ProductDOA().findAll());
+//            System.out.println(new ProductDOA().findAll());
+
+
+             System.out.println(new WishListDOA().findWLBYId(6));
+            
 
     }
     

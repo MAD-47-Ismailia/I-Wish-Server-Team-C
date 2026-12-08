@@ -57,10 +57,16 @@ public class App extends Application {
         try {
             Router router = new Router();
             router.addRoute("GET", "/USER", new UserHandler());
+          
+            router.addRoute("GET", "/products", new IWishProductsHandler());
+            router.addRoute("GET", "/wishlist", new IWishWishlistHandler());
+            router.addRoute("POST", "/wishlist", new IWishWishlistHandler());
+            router.addRoute("GET", "/user/products", new IWishWishlistHandler());
 
             router.addRoute("GET", "/products", new IWishProductsHandler());
             UserDOA userDOA = new UserDOA();
             AuthService authService = new AuthService(userDOA);
+
             AuthHandler authHandler = new AuthHandler(authService);
             
             router.addRoute("POST", "/auth/login", authHandler);
