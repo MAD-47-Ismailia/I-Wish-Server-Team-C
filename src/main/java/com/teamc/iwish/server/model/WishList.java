@@ -1,4 +1,4 @@
-package com.teamc.iwish.server.models;
+package com.teamc.iwish.server.model;
 
 public class WishList {
     private int userId;
