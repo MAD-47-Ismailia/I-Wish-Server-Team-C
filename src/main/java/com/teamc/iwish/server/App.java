@@ -72,6 +72,8 @@ public class App extends Application {
             
             router.addRoute("POST", "/auth/login", authHandler);
             router.addRoute("POST", "/auth/signup", authHandler);
+            router.addRoute("POST", "/auth/email", authHandler);
+            router.addRoute("POST", "/auth/username", authHandler);
             router.addRoute("GET", "/users", authHandler);
             
             HttpServer myServer = HttpServer.create(
