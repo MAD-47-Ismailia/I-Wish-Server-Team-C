@@ -49,8 +49,21 @@ public class WishListDOA {
         "JOIN products p ON w.product_id = p.id " +
         "WHERE u.username = ?", username);
 }
-    
-    
+    public boolean userExists(int userId) throws SQLException {
+       return !db.query("SELECT id FROM users WHERE id = ?", userId).isEmpty();
+}
+
+    public boolean productExists(int productId) throws SQLException {
+        return !db.query("SELECT id FROM products WHERE id = ?", productId).isEmpty();
+}
+
+    public boolean isInWishlist(int userId, int productId) throws SQLException {
+        return !db.query(
+                "SELECT 1 FROM wishlist WHERE user_id = ? AND product_id = ?",
+                userId, productId).isEmpty();
     }
+    
+    
+}
     
 
