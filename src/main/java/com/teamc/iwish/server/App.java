@@ -12,6 +12,7 @@ import com.teamc.iwish.server.handlers.UserHandler;
 import com.teamc.iwish.server.handlers.IWishProductsHandler;
 import com.teamc.iwish.server.handlers.AuthHandler;
 import com.teamc.iwish.server.handlers.IWishWishlistHandler;
+import com.teamc.iwish.server.handlers.NotificationHandler;
 import com.teamc.iwish.server.router.Router;
 import com.teamc.iwish.server.services.AuthService;
 import javafx.application.Application;
@@ -90,6 +91,9 @@ public class App extends Application {
 
         router.addRoute(
                 "GET", "/user/products", new IWishWishlistHandler()
+        );
+        router.addRoute(
+        "GET", "/notifications", new NotificationHandler()
         );
 
         UserDOA userDOA = new UserDOA();
