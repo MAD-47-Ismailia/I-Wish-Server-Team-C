@@ -5,164 +5,220 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox fx:id="root"
-      xmlns="http://javafx.com/javafx/26"
+<HBox xmlns="http://javafx.com/javafx/26"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.teamc.iwish.server.PrimaryController"
-      spacing="24"
       styleClass="dashboard">
 
-    <padding>
-        <Insets top="35" right="35" bottom="35" left="35"/>
-    </padding>
+    <!-- ===== Sidebar ===== -->
+    <VBox styleClass="sidebar"
+          prefWidth="260" minWidth="260" maxWidth="260"
+          spacing="8">
+        <padding>
+            <Insets top="30" right="20" bottom="30" left="20"/>
+        </padding>
 
-    <HBox alignment="CENTER_LEFT">
-        <VBox spacing="8" HBox.hgrow="ALWAYS">
-            <Label text="Server control"
-                   styleClass="heading"/>
-            <Label text="Clients can connect while the server is running."
-                   styleClass="body-text"/>
-        </VBox>
-        <Label fx:id="portBadge"
-               text="Port 8000 • Offline"
-               styleClass="port-badge"/>
-    </HBox>
-    <HBox alignment="CENTER_LEFT"
-          spacing="25"
-          styleClass="server-banner">
-        <Label text="▶️"
-               styleClass="server-icon"/>
-        <VBox spacing="7"
-              HBox.hgrow="ALWAYS">
-            <Label fx:id="serverStatusTitle"
-                   text="Server is offline"
-                   styleClass="server-title"/>
-            <Label fx:id="serverStatusDescription"
-                   text="Start the server to allow clients to connect."
-                   styleClass="body-text"/>
-        </VBox>
-        <Button fx:id="serverControlButton"
-                text="Start server"
-                onAction="#handleToggleServer"
-                styleClass="btn-primary"
-                prefWidth="190"
-                prefHeight="55"/>
-    </HBox>
+        <!-- Brand -->
+        <HBox alignment="CENTER_LEFT" spacing="14">
+            <padding>
+                <Insets bottom="30" left="8"/>
+            </padding>
+            <Label text="🎁" styleClass="brand-icon"/>
+            <VBox spacing="6">
+                <Label text="i-Wish" styleClass="rail-wordmark"/>
+                <HBox>
+                    <Label text="SERVER" styleClass="server-badge"/>
+                </HBox>
+            </VBox>
+        </HBox>
 
-    <HBox spacing="20">
-        <VBox spacing="12"
-              styleClass="stat-card"
-              HBox.hgrow="ALWAYS">
-            <Label fx:id="registeredUsersValue"
-                   text="--"
-                   styleClass="stat-value"/>
-            <Label text="Registered users"
-                   styleClass="body-text"/>
-        </VBox>
-        <VBox spacing="12"
-              styleClass="stat-card"
-              HBox.hgrow="ALWAYS">
-            <Label fx:id="onlineClientsValue"
-                   text="0"
-                   styleClass="stat-value"/>
-            <Label text="Clients online"
-                   styleClass="body-text"/>
-        </VBox>
-        <VBox spacing="12"
-              styleClass="stat-card"
-              HBox.hgrow="ALWAYS">
-            <Label fx:id="giftsCompletedValue"
-                   text="--"
-                   styleClass="stat-value"/>
-            <Label text="Gifts completed"
-                   styleClass="body-text"/>
-        </VBox>
-        <VBox spacing="12"
-              styleClass="stat-card"
-              HBox.hgrow="ALWAYS">
-            <Label fx:id="wishesInListsValue"
-                   text="--"
-                   styleClass="stat-value"/>
-            <Label text="Wishes in lists"
-                   styleClass="body-text"/>
-        </VBox>
-    </HBox>
+        <!-- Navigation -->
+        <Button fx:id="navDashboard"
+                text="Dashboard"
+                onAction="#showDashboard"
+                styleClass="nav-button"
+                maxWidth="Infinity"/>
 
-    <HBox spacing="22"
-          alignment="TOP_LEFT">
+        <Button fx:id="navProducts"
+                text="Item Catalog"
+                onAction="#showProducts"
+                styleClass="nav-button"
+                maxWidth="Infinity"/>
 
-        <VBox spacing="22"
-              styleClass="content-card"
-              HBox.hgrow="ALWAYS"
-              minWidth="0"
-              minHeight="500"
-              prefHeight="500"
-              maxHeight="500">
-            <Label text="Online now"
-                   styleClass="section-title"/>
-            <HBox spacing="15"
-                  alignment="CENTER_LEFT">
-                <Label text="Name"
-                       styleClass="table-heading"
-                       HBox.hgrow="ALWAYS"/>
-                <Label text="IP address"
-                       styleClass="table-heading"
-                       HBox.hgrow="ALWAYS"/>
-                <Label text="Connected at"
-                       styleClass="table-heading"
-                       HBox.hgrow="ALWAYS"/>
-            </HBox>
-            <ScrollPane fitToWidth="true"
-                        fitToHeight="false"
-                        hbarPolicy="NEVER"
-                        vbarPolicy="AS_NEEDED"
-                        VBox.vgrow="ALWAYS"
-                        styleClass="dashboard-scroll">
-                <content>
-                    <VBox fx:id="onlineUsersBox"
-                          spacing="0"
-                          fillWidth="true">
-                        <Label text="No clients connected yet."
-                               styleClass="empty-state"/>
-                    </VBox>
-                </content>
-            </ScrollPane>
-        </VBox>
-        
-        <VBox spacing="22"
-              styleClass="content-card"
-              prefWidth="390"
-              minWidth="280"
-              HBox.hgrow="NEVER"
-              minHeight="500"
-              prefHeight="500"
-              maxHeight="500">
+        <Region VBox.vgrow="ALWAYS"/>
+
+    </VBox>
+
+    <!-- ===== Content area ===== -->
+    <StackPane HBox.hgrow="ALWAYS">
+
+        <!-- Dashboard view -->
+        <VBox fx:id="dashboardView"
+              spacing="24"
+              styleClass="dashboard">
+            <padding>
+                <Insets top="35" right="35" bottom="35" left="35"/>
+            </padding>
+
             <HBox alignment="CENTER_LEFT">
-                <Label text="Recent activity"
-                       styleClass="section-title"
-                       HBox.hgrow="ALWAYS"/>
-                <Button text="Clear"
-                        onAction="#handleClearActivity"
-                        styleClass="text-button"/>
+                <VBox spacing="8" HBox.hgrow="ALWAYS">
+                    <Label text="Server control"
+                           styleClass="heading"/>
+                    <Label text="Clients can connect while the server is running."
+                           styleClass="body-text"/>
+                </VBox>
+                <Label fx:id="portBadge"
+                       text="Port 8000 • Offline"
+                       styleClass="port-badge"/>
             </HBox>
-            <ScrollPane fitToWidth="true"
-                        fitToHeight="false"
-                        hbarPolicy="NEVER"
-                        vbarPolicy="AS_NEEDED"
-                        VBox.vgrow="ALWAYS"
-                        styleClass="dashboard-scroll">
-                <content>
-                    <VBox fx:id="recentActivityBox"
-                          spacing="20"
-                          fillWidth="true">
-                        <Label text="No recent activity."
-                               styleClass="empty-state"/>
-                    </VBox>
-                </content>
-            </ScrollPane>
+
+            <HBox alignment="CENTER_LEFT"
+                  spacing="25"
+                  styleClass="server-banner">
+                <Label text="▶️"
+                       styleClass="server-icon"/>
+                <VBox spacing="7"
+                      HBox.hgrow="ALWAYS">
+                    <Label fx:id="serverStatusTitle"
+                           text="Server is offline"
+                           styleClass="server-title"/>
+                    <Label fx:id="serverStatusDescription"
+                           text="Start the server to allow clients to connect."
+                           styleClass="body-text"/>
+                </VBox>
+                <Button fx:id="serverControlButton"
+                        text="Start server"
+                        onAction="#handleToggleServer"
+                        styleClass="btn-primary"
+                        prefWidth="190"
+                        prefHeight="55"/>
+            </HBox>
+
+            <HBox spacing="20">
+                <VBox spacing="12"
+                      styleClass="stat-card"
+                      HBox.hgrow="ALWAYS">
+                    <Label fx:id="registeredUsersValue"
+                           text="--"
+                           styleClass="stat-value"/>
+                    <Label text="Registered users"
+                           styleClass="body-text"/>
+                </VBox>
+                <VBox spacing="12"
+                      styleClass="stat-card"
+                      HBox.hgrow="ALWAYS">
+                    <Label fx:id="onlineClientsValue"
+                           text="0"
+                           styleClass="stat-value"/>
+                    <Label text="Clients online"
+                           styleClass="body-text"/>
+                </VBox>
+                <VBox spacing="12"
+                      styleClass="stat-card"
+                      HBox.hgrow="ALWAYS">
+                    <Label fx:id="giftsCompletedValue"
+                           text="--"
+                           styleClass="stat-value"/>
+                    <Label text="Gifts completed"
+                           styleClass="body-text"/>
+                </VBox>
+                <VBox spacing="12"
+                      styleClass="stat-card"
+                      HBox.hgrow="ALWAYS">
+                    <Label fx:id="wishesInListsValue"
+                           text="--"
+                           styleClass="stat-value"/>
+                    <Label text="Wishes in lists"
+                           styleClass="body-text"/>
+                </VBox>
+            </HBox>
+
+            <HBox spacing="22"
+                  alignment="TOP_LEFT">
+
+                <VBox spacing="22"
+                      styleClass="content-card"
+                      HBox.hgrow="ALWAYS"
+                      minWidth="0"
+                      minHeight="500"
+                      prefHeight="500"
+                      maxHeight="500">
+                    <Label text="Online now"
+                           styleClass="section-title"/>
+                    <HBox spacing="15"
+                          alignment="CENTER_LEFT">
+                        <Label text="Name"
+                               styleClass="table-heading"
+                               HBox.hgrow="ALWAYS"/>
+                        <Label text="IP address"
+                               styleClass="table-heading"
+                               HBox.hgrow="ALWAYS"/>
+                        <Label text="Connected at"
+                               styleClass="table-heading"
+                               HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                    <ScrollPane fitToWidth="true"
+                                fitToHeight="false"
+                                hbarPolicy="NEVER"
+                                vbarPolicy="AS_NEEDED"
+                                VBox.vgrow="ALWAYS"
+                                styleClass="dashboard-scroll">
+                        <content>
+                            <VBox fx:id="onlineUsersBox"
+                                  spacing="0"
+                                  fillWidth="true">
+                                <Label text="No clients connected yet."
+                                       styleClass="empty-state"/>
+                            </VBox>
+                        </content>
+                    </ScrollPane>
+                </VBox>
+
+                <VBox spacing="22"
+                      styleClass="content-card"
+                      prefWidth="390"
+                      minWidth="280"
+                      HBox.hgrow="NEVER"
+                      minHeight="500"
+                      prefHeight="500"
+                      maxHeight="500">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="Recent activity"
+                               styleClass="section-title"
+                               HBox.hgrow="ALWAYS"/>
+                        <Button text="Clear"
+                                onAction="#handleClearActivity"
+                                styleClass="text-button"/>
+                    </HBox>
+                    <ScrollPane fitToWidth="true"
+                                fitToHeight="false"
+                                hbarPolicy="NEVER"
+                                vbarPolicy="AS_NEEDED"
+                                VBox.vgrow="ALWAYS"
+                                styleClass="dashboard-scroll">
+                        <content>
+                            <VBox fx:id="recentActivityBox"
+                                  spacing="20"
+                                  fillWidth="true">
+                                <Label text="No recent activity."
+                                       styleClass="empty-state"/>
+                            </VBox>
+                        </content>
+                    </ScrollPane>
+                </VBox>
+            </HBox>
         </VBox>
-    </HBox>
-</VBox>
+
+        <!-- Products view (hidden until the nav item is clicked) -->
+        <VBox fx:id="productsView"
+              visible="false"
+              managed="false">
+            <fx:include source="products.fxml"/>
+        </VBox>
+
+    </StackPane>
+</HBox>
