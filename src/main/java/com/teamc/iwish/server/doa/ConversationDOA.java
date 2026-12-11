@@ -131,6 +131,21 @@ private final QRunner db = new QRunner();
         }
 
         return conversations;
+    }    
+
+    public boolean wishlistItemExists(
+            Integer wishOwnerId,
+            Integer productId
+    ) throws SQLException {
+
+        String sql = """
+            SELECT 1
+            FROM wishlist
+            WHERE user_id = ?
+              AND product_id = ?
+            """;
+
+        return !db.query(sql, wishOwnerId, productId).isEmpty();
     }
 
     private Conversation mapConversation(Map<String, Object> row) {
