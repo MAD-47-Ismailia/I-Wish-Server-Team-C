@@ -4,9 +4,7 @@
  */
 package com.teamc.iwish.server.response;
 
-
-import com.sun.net.httpserver.HttpExchange;
-import com.google.gson.Gson;   // for jsin objects handling 
+import com.google.gson.Gson;
 import com.sun.net.httpserver.HttpExchange;
 import java.io.IOException;
 
