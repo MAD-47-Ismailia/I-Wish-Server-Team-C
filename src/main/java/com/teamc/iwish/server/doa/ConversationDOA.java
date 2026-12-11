@@ -8,7 +8,9 @@ import com.teamc.iwish.server.DBConnection.QRunner;
 import com.teamc.iwish.server.model.Conversation;
 
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -19,7 +21,7 @@ import java.util.Map;
  */
 public class ConversationDOA {
     
-private final QRunner db = new QRunner();
+    private final QRunner db = new QRunner();
 
     public Conversation create(
             String type,
@@ -131,7 +133,7 @@ private final QRunner db = new QRunner();
         }
 
         return conversations;
-    }    
+    }
 
     public boolean wishlistItemExists(
             Integer wishOwnerId,
@@ -151,13 +153,36 @@ private final QRunner db = new QRunner();
     private Conversation mapConversation(Map<String, Object> row) {
 
         return new Conversation(
-                (Integer) row.get("id"),
+                ((Number) row.get("id")).intValue(),
                 (String) row.get("type"),
                 (String) row.get("name"),
-                (Integer) row.get("created_by"),
-                (OffsetDateTime) row.get("created_at"),
-                (Integer) row.get("wish_owner_id"),
-                (Integer) row.get("product_id")
+                ((Number) row.get("created_by")).intValue(),
+                getOffsetDateTime(row.get("created_at")),
+                row.get("wish_owner_id") == null
+                        ? null
+                        : ((Number) row.get("wish_owner_id")).intValue(),
+                row.get("product_id") == null
+                        ? null
+                        : ((Number) row.get("product_id")).intValue()
+        );
+    }
+
+    private OffsetDateTime getOffsetDateTime(Object value) {
+
+        if (value == null) {
+            return null;
+        }
+
+        if (value instanceof OffsetDateTime dateTime) {
+            return dateTime;
+        }
+
+        if (value instanceof Timestamp timestamp) {
+            return timestamp.toInstant().atOffset(ZoneOffset.UTC);
+        }
+
+        throw new IllegalArgumentException(
+                "Unsupported timestamp type: " + value.getClass().getName()
         );
     }
 }

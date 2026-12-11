@@ -8,7 +8,9 @@ import com.teamc.iwish.server.DBConnection.QRunner;
 import com.teamc.iwish.server.model.Message;
 
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -18,7 +20,7 @@ import java.util.Map;
  * @author youssefmohamed
  */
 public class MessageDOA {
-
+    
     private final QRunner db = new QRunner();
 
     public Message create(
@@ -92,11 +94,30 @@ public class MessageDOA {
     private Message mapMessage(Map<String, Object> row) {
 
         return new Message(
-                (Integer) row.get("id"),
-                (Integer) row.get("conversation_id"),
-                (Integer) row.get("sender_id"),
+                ((Number) row.get("id")).intValue(),
+                ((Number) row.get("conversation_id")).intValue(),
+                ((Number) row.get("sender_id")).intValue(),
                 (String) row.get("content"),
-                (OffsetDateTime) row.get("created_at")
+                getOffsetDateTime(row.get("created_at"))
+        );
+    }
+
+    private OffsetDateTime getOffsetDateTime(Object value) {
+
+        if (value == null) {
+            return null;
+        }
+
+        if (value instanceof OffsetDateTime dateTime) {
+            return dateTime;
+        }
+
+        if (value instanceof Timestamp timestamp) {
+            return timestamp.toInstant().atOffset(ZoneOffset.UTC);
+        }
+
+        throw new IllegalArgumentException(
+                "Unsupported timestamp type: " + value.getClass().getName()
         );
     }
 }
