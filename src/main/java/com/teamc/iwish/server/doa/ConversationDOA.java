@@ -1,0 +1,148 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.teamc.iwish.server.doa;
+
+import com.teamc.iwish.server.DBConnection.QRunner;
+import com.teamc.iwish.server.model.Conversation;
+
+import java.sql.SQLException;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ *
+ * @author youssefmohamed
+ */
+public class ConversationDOA {
+    
+private final QRunner db = new QRunner();
+
+    public Conversation create(
+            String type,
+            String name,
+            Integer createdBy,
+            Integer wishOwnerId,
+            Integer productId
+    ) throws SQLException {
+
+        String sql = """
+            INSERT INTO conversations (
+                type,
+                name,
+                created_by,
+                wish_owner_id,
+                product_id
+            )
+            VALUES (?, ?, ?, ?, ?)
+            RETURNING id, type, name, created_by, created_at,
+                      wish_owner_id, product_id
+            """;
+
+        List<Map<String, Object>> rows = db.query(
+                sql,
+                type,
+                name,
+                createdBy,
+                wishOwnerId,
+                productId
+        );
+
+        if (rows.isEmpty()) {
+            return null;
+        }
+
+        return mapConversation(rows.get(0));
+    }
+
+    public Conversation findById(Integer id) throws SQLException {
+
+        String sql = """
+            SELECT id, type, name, created_by, created_at,
+                   wish_owner_id, product_id
+            FROM conversations
+            WHERE id = ?
+            """;
+
+        List<Map<String, Object>> rows = db.query(sql, id);
+
+        if (rows.isEmpty()) {
+            return null;
+        }
+
+        return mapConversation(rows.get(0));
+    }
+
+    public Conversation findSecretByWishlistItem(
+            Integer wishOwnerId,
+            Integer productId
+    ) throws SQLException {
+
+        String sql = """
+            SELECT id, type, name, created_by, created_at,
+                   wish_owner_id, product_id
+            FROM conversations
+            WHERE type = 'SECRET'
+              AND wish_owner_id = ?
+              AND product_id = ?
+            """;
+
+        List<Map<String, Object>> rows = db.query(
+                sql,
+                wishOwnerId,
+                productId
+        );
+
+        if (rows.isEmpty()) {
+            return null;
+        }
+
+        return mapConversation(rows.get(0));
+    }
+
+    public List<Conversation> findByUserId(
+            Integer userId
+    ) throws SQLException {
+
+        String sql = """
+            SELECT c.id, c.type, c.name, c.created_by, c.created_at,
+                   c.wish_owner_id, c.product_id
+            FROM conversations c
+            INNER JOIN conversation_members cm
+                ON c.id = cm.conversation_id
+            WHERE cm.user_id = ?
+              AND cm.left_at IS NULL
+              AND (
+                    c.type <> 'SECRET'
+                    OR c.wish_owner_id <> ?
+              )
+            ORDER BY c.created_at DESC
+            """;
+
+        List<Map<String, Object>> rows = db.query(sql, userId, userId);
+
+        List<Conversation> conversations = new ArrayList<>();
+
+        for (Map<String, Object> row : rows) {
+            conversations.add(mapConversation(row));
+        }
+
+        return conversations;
+    }
+
+    private Conversation mapConversation(Map<String, Object> row) {
+
+        return new Conversation(
+                (Integer) row.get("id"),
+                (String) row.get("type"),
+                (String) row.get("name"),
+                (Integer) row.get("created_by"),
+                (OffsetDateTime) row.get("created_at"),
+                (Integer) row.get("wish_owner_id"),
+                (Integer) row.get("product_id")
+        );
+    }
+}
