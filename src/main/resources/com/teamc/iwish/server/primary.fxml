@@ -26,9 +26,14 @@
             <Label text="Clients can connect while the server is running."
                    styleClass="body-text"/>
         </VBox>
+        <VBox spacing="8" >
         <Label fx:id="portBadge"
                text="Port 8000 • Offline"
                styleClass="port-badge"/>
+        <Label fx:id="socketBadge"
+               text="Port 8001 • Offline"
+               styleClass="port-badge"/>
+        </VBox>
     </HBox>
     <HBox alignment="CENTER_LEFT"
           spacing="25"

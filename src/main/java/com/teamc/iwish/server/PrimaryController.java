@@ -19,6 +19,8 @@ public class PrimaryController {
     @FXML
     private Label portBadge;
     @FXML
+    private Label socketBadge;
+    @FXML
     private Label serverStatusTitle;
     @FXML
     private Label serverStatusDescription;
@@ -41,14 +43,13 @@ public class PrimaryController {
             DateTimeFormatter.ofPattern("HH:mm");
 
     public void initialize() {
-
         updateServerStatus(
-                App.isServerRunning(),
-                App.getServerPort()
+            App.isServerRunning(),
+            App.getServerPort(),
+            App.getWebSocketPort()
         );
 
         addActivity("Dashboard initialized");
-
     }
 
     @FXML
@@ -76,20 +77,18 @@ public class PrimaryController {
                 Platform.runLater(() -> {
                     updateServerStatus(
                             true,
-                            App.getServerPort()
+                            App.getServerPort(),
+                            App.getWebSocketPort()
                     );
-                    addActivity(
-                            "Server started on port "
-                            + App.getServerPort()
-                    );
+
+                    addActivity("HTTP server started on port " + App.getServerPort());
+                    addActivity("WebSocket server started on port " + App.getWebSocketPort());
                 });
             } catch (IOException | RuntimeException ex) {
                 log("Server startup failed: " + ex.getMessage());
                 Platform.runLater(() -> {
-                    updateServerStatus(false, -1);
-                    serverStatusDescription.setText(
-                            "Unable to start server."
-                    );
+                    updateServerStatus(false, -1, -1);
+                    serverStatusDescription.setText("Unable to start server.");
                 });
             }
         });
@@ -108,19 +107,19 @@ public class PrimaryController {
             try {
                 App.stopServer();
                 Platform.runLater(() -> {
-                    updateServerStatus(false, -1);
-                    addActivity("Server stopped");
+                    updateServerStatus(false, -1, -1);
+                    addActivity("HTTP and WebSocket servers stopped");
                 });
             } catch (RuntimeException ex) {
                 Platform.runLater(() -> {
                     addActivity(
-                            "Server shutdown failed: "
-                            + ex.getMessage()
+                            "Server shutdown failed: " + ex.getMessage()
                     );
 
                     updateServerStatus(
                             App.isServerRunning(),
-                            App.getServerPort()
+                            App.getServerPort(),
+                            App.getWebSocketPort()
                     );
                 });
             }
@@ -133,41 +132,63 @@ public class PrimaryController {
 
     private void updateServerStatus(
             boolean online,
-            int port
+            int httpPort,
+            int webSocketPort
     ) {
 
         if (online) {
+
+            // HTTP server badge
             portBadge.setText(
-                    "Port " + port + " • Active"
+                    "HTTP • Port " + httpPort + " • Active"
             );
-            serverStatusTitle.setText(
-                    "Running on port " + port
+
+            // WebSocket server badge
+            socketBadge.setText(
+                    "WebSocket • Port " + webSocketPort + " • Active"
             );
+
+            serverStatusTitle.setText("Servers are running");
+
             serverStatusDescription.setText(
-                    "Clients can sign in and sync wishlists right now."
+                    "HTTP and WebSocket servers are accepting connections."
             );
+
             serverControlButton.setText("Stop server");
+
             serverControlButton.getStyleClass().remove("btn-primary");
 
-            if (!serverControlButton.getStyleClass()
-                    .contains("btn-danger")) {
-                serverControlButton.getStyleClass()
-                        .add("btn-danger");
+            if (!serverControlButton.getStyleClass().contains("btn-danger")) {
+                serverControlButton.getStyleClass().add("btn-danger");
             }
+
         } else {
-            portBadge.setText("Port " + App.PORT + " • Offline");
-            serverStatusTitle.setText("Server is offline");
-            serverStatusDescription.setText(
-                    "Start the server to allow clients to connect."
+
+            // HTTP server badge
+            portBadge.setText(
+                    "HTTP • Port " + App.PORT + " • Offline"
             );
+
+            // WebSocket server badge
+            socketBadge.setText(
+                    "WebSocket • Port " + App.WEBSOCKET_PORT + " • Offline"
+            );
+
+            serverStatusTitle.setText("Servers are offline");
+
+            serverStatusDescription.setText(
+                    "Start the servers to allow clients to connect."
+            );
+
             serverControlButton.setText("Start server");
+
             serverControlButton.getStyleClass().remove("btn-danger");
-            if (!serverControlButton.getStyleClass()
-                    .contains("btn-primary")) {
-                serverControlButton.getStyleClass()
-                        .add("btn-primary");
+
+            if (!serverControlButton.getStyleClass().contains("btn-primary")) {
+                serverControlButton.getStyleClass().add("btn-primary");
             }
         }
+
         serverControlButton.setDisable(false);
     }
 

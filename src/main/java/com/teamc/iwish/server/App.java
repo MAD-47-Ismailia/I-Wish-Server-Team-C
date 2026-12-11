@@ -11,9 +11,13 @@ import com.teamc.iwish.server.doa.UserDOA;
 import com.teamc.iwish.server.handlers.UserHandler;
 import com.teamc.iwish.server.handlers.IWishProductsHandler;
 import com.teamc.iwish.server.handlers.AuthHandler;
+import com.teamc.iwish.server.handlers.ConversationHandler;
 import com.teamc.iwish.server.handlers.IWishWishlistHandler;
+import com.teamc.iwish.server.websocket.ChatWebSocketServer;
 import com.teamc.iwish.server.router.Router;
 import com.teamc.iwish.server.services.AuthService;
+import com.teamc.iwish.server.services.ConversationService;
+import com.teamc.iwish.server.services.MessageService;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -26,7 +30,10 @@ import javafx.stage.Stage;
 public class App extends Application {
 
     public static final int PORT = 8000;
+    public static final int WEBSOCKET_PORT = 8001;
+
     private static HttpServer server;
+    private static ChatWebSocketServer webSocketServer;
     private static Consumer<String> logger = System.out::println;
     private static Scene scene;
 
@@ -57,44 +64,36 @@ public class App extends Application {
     }
 
     public static synchronized void startServer(
-            Consumer<String> logConsumer
+        Consumer<String> logConsumer
     ) throws IOException {
-        if (server != null) {
+
+        if (server != null || webSocketServer != null) {
             throw new IllegalStateException(
                     "Server is already running."
             );
         }
+
         logger = logConsumer;
+
         log("Checking database connection...");
-        try (Connection connection =
-                DatabaseConnection.getConnection()) {
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
             log("Database connected successfully!");
         } catch (SQLException ex) {
             log("Database connection failed: " + ex.getMessage());
+            throw new IOException("Cannot start server without database connection.", ex);
         }
 
         Router router = new Router();
+
         router.addRoute("GET", "/USER", new UserHandler());
-
-        router.addRoute(
-                "GET", "/products", new IWishProductsHandler()
-        );
-
-        router.addRoute(
-                "GET", "/wishlist", new IWishWishlistHandler()
-        );
-
-        router.addRoute(
-                "POST", "/wishlist", new IWishWishlistHandler()
-        );
-
-        router.addRoute(
-                "GET", "/user/products", new IWishWishlistHandler()
-        );
+        router.addRoute("GET", "/products", new IWishProductsHandler());
+        router.addRoute("GET", "/wishlist", new IWishWishlistHandler());
+        router.addRoute("POST", "/wishlist", new IWishWishlistHandler());
+        router.addRoute("GET", "/user/products", new IWishWishlistHandler());
 
         UserDOA userDOA = new UserDOA();
         AuthService authService = new AuthService(userDOA);
-
         AuthHandler authHandler = new AuthHandler(authService);
 
         router.addRoute("POST", "/auth/login", authHandler);
@@ -103,44 +102,85 @@ public class App extends Application {
         router.addRoute("POST", "/auth/username", authHandler);
         router.addRoute("GET", "/users", authHandler);
 
+        ConversationHandler conversationHandler = new ConversationHandler(
+                new ConversationService(),
+                new MessageService()
+            );
+
+        router.addRoute("POST", "/chats/secret/join", conversationHandler);
+        router.addRoute("POST", "/chats/messages", conversationHandler);
+        router.addRoute("POST", "/chats/messages/send", conversationHandler);
+
         HttpServer newServer = HttpServer.create(
                 new InetSocketAddress(PORT), 0
         );
 
+        ChatWebSocketServer newWebSocketServer =
+                new ChatWebSocketServer(WEBSOCKET_PORT, App::log);
+
         try {
             var context = newServer.createContext("/", router);
+
             context.getFilters().add(
                     new RequestLoggingFilter(App::log)
             );
-            
+
             newServer.start();
+            newWebSocketServer.start();
 
             server = newServer;
+            webSocketServer = newWebSocketServer;
 
             log("==================================");
             log("iWish server started successfully.");
-            log("Listening on port: "
-                    + server.getAddress().getPort());
+            log("HTTP listening on port: " + PORT);
+            log("WebSocket listening on port: " + WEBSOCKET_PORT);
             log("==================================");
+
         } catch (RuntimeException ex) {
+
             newServer.stop(0);
+
+            try {
+                newWebSocketServer.stop();
+            } catch (InterruptedException stopException) {
+                Thread.currentThread().interrupt();
+                ex.addSuppressed(stopException);
+            }
+
             throw ex;
         }
     }
 
     public static synchronized void stopServer() {
 
-        if (server == null) {
+        if (server == null && webSocketServer == null) {
             log("Server is already offline.");
             return;
         }
-        server.stop(0);
-        server = null;
+
+        if (webSocketServer != null) {
+            try {
+                webSocketServer.stop();
+                webSocketServer = null;
+                log("WebSocket server stopped.");
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                log("Failed to stop WebSocket server: " + ex.getMessage());
+            }
+        }
+
+        if (server != null) {
+            server.stop(0);
+            server = null;
+            log("HTTP server stopped.");
+        }
+
         log("Server stopped successfully.");
     }
-
+    
     public static synchronized boolean isServerRunning() {
-        return server != null;
+        return server != null && webSocketServer != null;
     }
 
     public static synchronized int getServerPort() {
@@ -151,6 +191,14 @@ public class App extends Application {
 
         return server.getAddress().getPort();
     }
+    
+    public static synchronized int getWebSocketPort() {
+    if (webSocketServer == null) {
+        return -1;
+    }
+
+    return webSocketServer.getPort();
+}
 
     public static void log(String message) {
         logger.accept(message);
