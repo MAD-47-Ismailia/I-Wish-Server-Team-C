@@ -346,7 +346,6 @@
 .product-card-image {
     -fx-background-color: #FFE4EC;
     -fx-background-radius: 16px;
-    -fx-padding: 16px;
     -fx-alignment: center;
 }
 

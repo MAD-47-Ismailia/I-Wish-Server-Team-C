@@ -35,26 +35,29 @@ public class ProductsController {
     private static final BigDecimal MAX_PRICE = new BigDecimal("99999999.99");
     private static final int DESC_MAX_CHARS = 80;
 
-    // Card size. CARD_CHROME is card padding (14 x 2) plus border (2 x 2),
-    // so the image area fits exactly inside the card.
+    // Card padding (14 x 2) plus border (2 x 2)
     private static final double CARD_WIDTH = 250;
     private static final double CARD_CHROME = 32;
     private static final double IMAGE_WIDTH = CARD_WIDTH - CARD_CHROME;
     private static final double IMAGE_HEIGHT = 170;
+    private static final double IMAGE_ARC = 24;
 
-    // Space between the image and the edge of its colored area
-    private static final double IMAGE_PADDING = 16;
-    private static final double IMAGE_INNER_WIDTH = IMAGE_WIDTH - 2 * IMAGE_PADDING;
-    private static final double IMAGE_INNER_HEIGHT = IMAGE_HEIGHT - 2 * IMAGE_PADDING;
-
-    @FXML private TextField nameField;
-    @FXML private TextField priceField;
-    @FXML private TextField imageUrlField;
-    @FXML private TextArea descriptionArea;
-    @FXML private Button saveButton;
-    @FXML private Label formMessage;
-    @FXML private Label productCountLabel;
-    @FXML private TilePane productGrid;
+    @FXML
+    private TextField nameField;
+    @FXML
+    private TextField priceField;
+    @FXML
+    private TextField imageUrlField;
+    @FXML
+    private TextArea descriptionArea;
+    @FXML
+    private Button saveButton;
+    @FXML
+    private Label formMessage;
+    @FXML
+    private Label productCountLabel;
+    @FXML
+    private TilePane productGrid;
 
     private final ProductDOA productDOA = new ProductDOA();
 
@@ -167,24 +170,19 @@ public class ProductsController {
         card.setMaxWidth(CARD_WIDTH);
         card.setAlignment(Pos.TOP_LEFT);
 
-        // Fixed-size image area: its size never depends on the image
         StackPane imageArea = new StackPane();
         imageArea.getStyleClass().add("product-card-image");
         imageArea.setMinSize(IMAGE_WIDTH, IMAGE_HEIGHT);
         imageArea.setPrefSize(IMAGE_WIDTH, IMAGE_HEIGHT);
         imageArea.setMaxSize(IMAGE_WIDTH, IMAGE_HEIGHT);
-
+        
         Rectangle clip = new Rectangle(IMAGE_WIDTH, IMAGE_HEIGHT);
-        clip.setArcWidth(32);
-        clip.setArcHeight(32);
+        clip.setArcWidth(IMAGE_ARC);
+        clip.setArcHeight(IMAGE_ARC);
         imageArea.setClip(clip);
 
-        // preserveRatio with fixed fit sizes scales the image to fit inside
-        // the padded area without stretching it
         ImageView imageView = new ImageView();
         imageView.setPreserveRatio(true);
-        imageView.setFitWidth(IMAGE_INNER_WIDTH);
-        imageView.setFitHeight(IMAGE_INNER_HEIGHT);
 
         Label noImage = new Label("No image");
         noImage.getStyleClass().add("muted-text");
@@ -195,10 +193,19 @@ public class ProductsController {
         if (url == null || url.isBlank()) {
             noImage.setVisible(true);
         } else {
-            Image image = new Image(url, IMAGE_INNER_WIDTH,
-                    IMAGE_INNER_HEIGHT, true, true, true);
+            // Loads in the background at natural size so cover scaling is exact
+            Image image = new Image(url, true);
             imageView.setImage(image);
             noImage.setVisible(false);
+
+            image.progressProperty().addListener((o, a, b) -> {
+                if (b.doubleValue() >= 1.0) {
+                    applyCover(imageView, image);
+                }
+            });
+            if (image.getProgress() >= 1.0) {
+                applyCover(imageView, image);
+            }
 
             image.errorProperty().addListener((o, a, failed) -> {
                 if (failed) {
@@ -224,6 +231,19 @@ public class ProductsController {
 
         card.getChildren().addAll(imageArea, nameLabel, descLabel, priceLabel);
         return card;
+    }
+
+    private void applyCover(ImageView view, Image image) {
+        double imgW = image.getWidth();
+        double imgH = image.getHeight();
+
+        if (imgW <= 0 || imgH <= 0) {
+            return;
+        }
+
+        double scale = Math.max(IMAGE_WIDTH / imgW, IMAGE_HEIGHT / imgH);
+        view.setFitWidth(imgW * scale);
+        view.setFitHeight(imgH * scale);
     }
 
     private String shorten(String text) {
