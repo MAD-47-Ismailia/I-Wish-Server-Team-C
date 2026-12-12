@@ -12,7 +12,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 public class PrimaryController {
-
+    
     private static final DateTimeFormatter TIME_FORMAT =
             DateTimeFormatter.ofPattern("HH:mm");
 
@@ -49,9 +49,9 @@ public class PrimaryController {
 
     public void initialize() {
         updateServerStatus(
-            App.isServerRunning(),
-            App.getServerPort(),
-            App.getWebSocketPort()
+                App.isServerRunning(),
+                App.getServerPort(),
+                App.getWebSocketPort()
         );
         showDashboard();
 
@@ -170,8 +170,6 @@ public class PrimaryController {
     ) {
 
         if (online) {
-
-            // HTTP server badge
             portBadge.setText(
                     "HTTP • Port " + httpPort + " • Active"
             );
@@ -243,7 +241,7 @@ public class PrimaryController {
 
         recentActivityBox.getChildren().removeIf(
                 node -> node instanceof Label label
-                        && label.getStyleClass().contains("empty-state")
+                && label.getStyleClass().contains("empty-state")
         );
 
         recentActivityBox.getChildren().add(0, activity);
@@ -264,7 +262,7 @@ public class PrimaryController {
         Platform.runLater(() -> {
             onlineUsersBox.getChildren().removeIf(
                     node -> node instanceof Label label
-                            && label.getStyleClass().contains("empty-state")
+                    && label.getStyleClass().contains("empty-state")
             );
 
             HBox row = new HBox(15);
