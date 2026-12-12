@@ -68,7 +68,7 @@ public class ConversationMemberDOA {
             FROM conversation_members
             WHERE conversation_id = ?
               AND left_at IS NULL
-            ORDER BY joined_at ASC
+            ORDER BY joined_at DESC
             """;
 
         List<Map<String, Object>> rows = db.query(sql, conversationId);

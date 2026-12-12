@@ -28,9 +28,7 @@ public class ConversationService {
             throws SQLException {
 
         validateIds(conversationId, userId);
-
-        Conversation conversation =
-                conversationDOA.findById(conversationId);
+        Conversation conversation = conversationDOA.findById(conversationId);
 
         if (conversation == null) {
             throw new IllegalArgumentException(
@@ -59,9 +57,7 @@ public class ConversationService {
     ) throws SQLException {
 
         validateIds(conversationId, userId);
-
-        Conversation conversation =
-                conversationDOA.findById(conversationId);
+        Conversation conversation = conversationDOA.findById(conversationId);
 
         if (conversation == null) {
             throw new IllegalArgumentException(
@@ -84,7 +80,6 @@ public class ConversationService {
                     "You cannot access this secret conversation."
             );
         }
-
         if (!memberDOA.isActiveMember(
                 conversation.getId(),
                 userId
@@ -96,7 +91,6 @@ public class ConversationService {
     }
 
     private void validateIds(Integer conversationId, Integer userId) {
-
         if (conversationId == null || conversationId <= 0) {
             throw new IllegalArgumentException(
                     "Invalid conversation ID."
@@ -116,9 +110,7 @@ public class ConversationService {
             Integer productId,
             Integer userId
     ) throws SQLException {
-
         validateIds(wishOwnerId, productId, userId);
-
         if (wishOwnerId.equals(userId)) {
             throw new IllegalArgumentException(
                     "You cannot join your own secret chat."
@@ -134,14 +126,12 @@ public class ConversationService {
             );
         }
 
-        Conversation conversation =
-                conversationDOA.findSecretByWishlistItem(
+        Conversation conversation = conversationDOA.findSecretByWishlistItem(
                         wishOwnerId,
                         productId
                 );
 
         if (conversation == null) {
-
             try {
                 conversation = conversationDOA.create(
                         "SECRET",
@@ -150,13 +140,10 @@ public class ConversationService {
                         wishOwnerId,
                         productId
                 );
-
             } catch (SQLException e) {
-
                 if (!"23505".equals(e.getSQLState())) {
                     throw e;
                 }
-
                 conversation =
                         conversationDOA.findSecretByWishlistItem(
                                 wishOwnerId,
@@ -164,16 +151,85 @@ public class ConversationService {
                         );
             }
         }
-
         if (conversation == null) {
             throw new SQLException(
                     "Could not create or retrieve the secret chat."
             );
         }
-
         memberDOA.addMember(conversation.getId(), userId);
-
         return conversation;
+    }
+    
+    public Conversation getOrCreatePrivateChat(
+        Integer user1Id,
+        Integer user2Id,
+        Integer createdBy
+    ) throws SQLException {
+
+        validatePrivateChatIds(user1Id, user2Id, createdBy);
+        if (!createdBy.equals(user1Id) && !createdBy.equals(user2Id)) {
+            throw new IllegalArgumentException(
+                    "The creator must be one of the conversation participants."
+            );
+        }
+
+        Conversation conversation = conversationDOA.findPrivateByUsers(user1Id, user2Id);
+
+        if (conversation != null) {
+            return conversation;
+        }
+
+        try {
+            conversation = conversationDOA.createPrivate(
+                    user1Id,
+                    user2Id,
+                    createdBy
+            );
+            if (conversation == null) {
+                throw new SQLException(
+                        "Could not create the private conversation."
+                );
+            }
+
+            memberDOA.addMember(conversation.getId(), user1Id);
+            memberDOA.addMember(conversation.getId(), user2Id);
+
+            return conversation;
+        } catch (SQLException e) {
+            if (!"23505".equals(e.getSQLState())) {
+                throw e;
+            }
+
+            conversation = conversationDOA.findPrivateByUsers(
+                    user1Id,
+                    user2Id
+            );
+            if (conversation == null) {
+                throw e;
+            }
+            return conversation;
+        }
+    }
+    
+    private void validatePrivateChatIds(
+        Integer user1Id,
+        Integer user2Id,
+        Integer createdBy
+    ) {
+        if (user1Id == null || user1Id <= 0
+                || user2Id == null || user2Id <= 0
+                || createdBy == null || createdBy <= 0) {
+
+            throw new IllegalArgumentException(
+                    "Invalid user ID."
+            );
+        }
+
+        if (user1Id.equals(user2Id)) {
+            throw new IllegalArgumentException(
+                    "A private conversation requires two different users."
+            );
+        }
     }
 
     private void validateIds(
