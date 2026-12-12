@@ -4,9 +4,7 @@
  */
 package com.teamc.iwish.server.response;
 
-
-import com.sun.net.httpserver.HttpExchange;
-import com.google.gson.Gson;   // for jsin objects handling 
+import com.google.gson.Gson;
 import com.sun.net.httpserver.HttpExchange;
 import java.io.IOException;
 
@@ -15,6 +13,7 @@ import java.io.IOException;
  * @author DAR_MR
  */
 public class ResponseUtil {
+    
     private static final Gson gson = new Gson();
 
     public static void sendResponse(String response, int statusCode, HttpExchange exchange) {
@@ -23,7 +22,7 @@ public class ResponseUtil {
 
             byte[] bytes = response.getBytes();
             exchange.getResponseHeaders().set("content-Type", "application/json");
-            exchange.sendResponseHeaders(statusCode, bytes.length); // must added for successful send and recieve for request 
+            exchange.sendResponseHeaders(statusCode, bytes.length);
             exchange.getResponseBody().write(bytes);
             exchange.getResponseBody().close();
             
@@ -41,8 +40,7 @@ public class ResponseUtil {
     }
 
     public static <T> T readBody(HttpExchange exchange, Class<T> type) throws IOException {
-    String body = new String(exchange.getRequestBody().readAllBytes());
-    return gson.fromJson(body, type);
-}
-
+        String body = new String(exchange.getRequestBody().readAllBytes());
+        return gson.fromJson(body, type);
+    }
 }

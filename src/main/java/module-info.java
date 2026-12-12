@@ -7,6 +7,7 @@ module com.teamc.iwish.server {
     requires com.google.gson;
     requires jbcrypt;
     requires com.fasterxml.jackson.databind;
+    requires java.base;
 
     opens com.teamc.iwish.server to javafx.fxml;
     opens com.teamc.iwish.server.model to com.google.gson;
