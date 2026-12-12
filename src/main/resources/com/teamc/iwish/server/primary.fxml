@@ -5,7 +5,8 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox fx:id="root"
@@ -15,9 +16,9 @@
       spacing="24"
       styleClass="dashboard">
 
-    <padding>
+        <padding>
         <Insets top="35" right="35" bottom="35" left="35"/>
-    </padding>
+        </padding>
 
     <HBox alignment="CENTER_LEFT">
         <VBox spacing="8" HBox.hgrow="ALWAYS">
@@ -136,7 +137,7 @@
                 </content>
             </ScrollPane>
         </VBox>
-        
+
         <VBox spacing="22"
               styleClass="content-card"
               prefWidth="390"

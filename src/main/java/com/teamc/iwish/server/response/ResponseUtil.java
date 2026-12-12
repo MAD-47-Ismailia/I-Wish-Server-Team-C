@@ -11,7 +11,6 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import com.google.gson.stream.JsonWriter;
 import com.sun.net.httpserver.HttpExchange;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
@@ -22,6 +21,7 @@ import java.util.Map;
  * @author DAR_MR
  */
 public class ResponseUtil {
+    
     private static final Gson gson = createGson();
 
     private static Gson createGson() {
