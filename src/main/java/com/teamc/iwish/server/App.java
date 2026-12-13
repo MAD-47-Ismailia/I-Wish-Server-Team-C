@@ -128,6 +128,8 @@ public class App extends Application {
             );
 
         router.addRoute("POST", "/chats/secret/join", conversationHandler);
+        router.addRoute("POST", "/chats/private/create", conversationHandler);
+        router.addRoute("POST", "/chats/conversations", conversationHandler);
         router.addRoute("POST", "/chats/messages", conversationHandler);
         router.addRoute("POST", "/chats/messages/send", conversationHandler);
 

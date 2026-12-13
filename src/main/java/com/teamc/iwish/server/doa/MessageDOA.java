@@ -71,7 +71,7 @@ public class MessageDOA {
                    content, created_at
             FROM messages
             WHERE conversation_id = ?
-            ORDER BY created_at ASC, id ASC
+            ORDER BY created_at DESC, id DESC
             LIMIT ? OFFSET ?
             """;
 

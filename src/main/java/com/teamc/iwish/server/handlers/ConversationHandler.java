@@ -5,8 +5,10 @@
 package com.teamc.iwish.server.handlers;
 
 import com.sun.net.httpserver.HttpExchange;
+import com.teamc.iwish.server.dto.request.CreatePrivateChatRequest;
 import com.teamc.iwish.server.dto.request.JoinSecretChatRequest;
 import com.teamc.iwish.server.dto.request.GetMessagesRequest;
+import com.teamc.iwish.server.dto.request.GetUserConversationsRequest;
 import com.teamc.iwish.server.dto.request.SendMessageRequest;
 import com.teamc.iwish.server.model.Conversation;
 import com.teamc.iwish.server.model.Message;
@@ -16,6 +18,7 @@ import com.teamc.iwish.server.services.ConversationService;
 import com.teamc.iwish.server.services.MessageService;
 
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -23,7 +26,8 @@ import java.util.Map;
  * @author youssefmohamed
  */
 public class ConversationHandler implements RequestHandler {
-private final ConversationService conversationService;
+    
+    private final ConversationService conversationService;
     private final MessageService messageService;
 
     public ConversationHandler(
@@ -44,6 +48,14 @@ private final ConversationService conversationService;
 
                 case "/chats/secret/join":
                     handleJoinSecretChat(exchange);
+                    break;
+
+                case "/chats/private/create":
+                    handleCreatePrivateChat(exchange);
+                    break;
+
+                case "/chats/conversations":
+                    handleGetUserConversations(exchange);
                     break;
 
                 case "/chats/messages":
@@ -120,6 +132,74 @@ private final ConversationService conversationService;
         );
     }
 
+    private void handleCreatePrivateChat(
+            HttpExchange exchange
+    ) throws Exception {
+
+        CreatePrivateChatRequest request =
+                ResponseUtil.readBody(
+                        exchange,
+                        CreatePrivateChatRequest.class
+                );
+
+        if (request == null
+                || request.getUser1Id() == null
+                || request.getUser2Id() == null
+                || request.getCreatedBy() == null) {
+
+            throw new IllegalArgumentException(
+                    "Both participant IDs and the creator ID are required."
+            );
+        }
+
+        Conversation conversation =
+                conversationService.getOrCreatePrivateChat(
+                        request.getUser1Id(),
+                        request.getUser2Id(),
+                        request.getCreatedBy()
+                );
+
+        ResponseUtil.sendJson(
+                Map.of(
+                        "message", "Private conversation retrieved successfully.",
+                        "conversation", conversation
+                ),
+                200,
+                exchange
+        );
+    }
+
+    private void handleGetUserConversations(
+            HttpExchange exchange
+    ) throws Exception {
+
+        GetUserConversationsRequest request =
+                ResponseUtil.readBody(
+                        exchange,
+                        GetUserConversationsRequest.class
+                );
+
+        if (request == null || request.getUserId() == null) {
+            throw new IllegalArgumentException(
+                    "User ID is required."
+            );
+        }
+
+        List<Conversation> conversations =
+                conversationService.getUserConversations(
+                        request.getUserId()
+                );
+
+        ResponseUtil.sendJson(
+                Map.of(
+                        "message", "Conversations retrieved successfully.",
+                        "conversations", conversations
+                ),
+                200,
+                exchange
+        );
+    }
+
     private void handleGetMessages(
             HttpExchange exchange
     ) throws Exception {
@@ -145,7 +225,7 @@ private final ConversationService conversationService;
         int offset = request.getOffset() == null
                 ? 0 : request.getOffset();
 
-        var messages = messageService.getMessages(
+        List<Message> messages = messageService.getMessages(
                 request.getConversationId(),
                 request.getUserId(),
                 limit,

@@ -166,7 +166,99 @@ public class ConversationDOA {
                         : ((Number) row.get("product_id")).intValue()
         );
     }
+    
+    public Conversation createPrivate(
+            Integer user1Id,
+            Integer user2Id,
+            Integer createdBy
+    ) throws SQLException {
 
+        validatePrivateUsers(user1Id, user2Id);
+
+        int firstUserId = Math.min(user1Id, user2Id);
+        int secondUserId = Math.max(user1Id, user2Id);
+
+        String sql = """
+            INSERT INTO conversations (
+                type,
+                created_by,
+                private_user1_id,
+                private_user2_id
+            )
+            VALUES ('PRIVATE', ?, ?, ?)
+            RETURNING id, type, name, created_by, created_at,
+                      wish_owner_id, product_id
+            """;
+
+        List<Map<String, Object>> rows = db.query(
+                sql,
+                createdBy,
+                firstUserId,
+                secondUserId
+        );
+
+        if (rows.isEmpty()) {
+            return null;
+        }
+
+        return mapConversation(rows.get(0));
+    }
+    
+    public Conversation findPrivateByUsers(
+        Integer user1Id,
+        Integer user2Id
+    ) throws SQLException {
+
+        validatePrivateUsers(user1Id, user2Id);
+
+        int firstUserId = Math.min(user1Id, user2Id);
+        int secondUserId = Math.max(user1Id, user2Id);
+
+        String sql = """
+            SELECT id, type, name, created_by, created_at,
+                   wish_owner_id, product_id
+            FROM conversations
+            WHERE type = 'PRIVATE'
+              AND private_user1_id = ?
+              AND private_user2_id = ?
+            """;
+
+        List<Map<String, Object>> rows = db.query(
+                sql,
+                firstUserId,
+                secondUserId
+        );
+
+        if (rows.isEmpty()) {
+            return null;
+        }
+
+        return mapConversation(rows.get(0));
+    }
+
+    
+    private void validatePrivateUsers(
+        Integer user1Id,
+        Integer user2Id
+    ) {
+        if (user1Id == null || user2Id == null) {
+            throw new IllegalArgumentException(
+                    "Both user IDs are required."
+            );
+        }
+
+        if (user1Id <= 0 || user2Id <= 0) {
+            throw new IllegalArgumentException(
+                    "User IDs must be positive."
+            );
+        }
+
+        if (user1Id.equals(user2Id)) {
+            throw new IllegalArgumentException(
+                    "A private conversation requires two different users."
+            );
+        }
+    }
     private OffsetDateTime getOffsetDateTime(Object value) {
 
         if (value == null) {
