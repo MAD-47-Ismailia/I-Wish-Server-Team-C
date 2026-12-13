@@ -87,29 +87,16 @@ public class App extends Application {
 
         Router router = new Router();
 
+       IWishWishlistHandler wishlist = new IWishWishlistHandler();
+        IWishProductsHandler products = new IWishProductsHandler();
+
         router.addRoute("GET", "/USER", new UserHandler());
-        router.addRoute("GET", "/products", new IWishProductsHandler());
-        router.addRoute("GET", "/wishlist", new IWishWishlistHandler());
-        router.addRoute("POST", "/wishlist", new IWishWishlistHandler());
-        router.addRoute("GET", "/user/products", new IWishWishlistHandler());
-
-        router.addRoute(
-                "GET", "/products", new IWishProductsHandler()
-        );
-
-        router.addRoute(
-                "GET", "/wishlist", new IWishWishlistHandler()
-        );
-
-        router.addRoute(
-                "POST", "/wishlist", new IWishWishlistHandler()
-        );
-
-        router.addRoute(
-                "GET", "/user/products", new IWishWishlistHandler()
-        );
-        router.addRoute(
-        "GET", "/notifications", new NotificationHandler()
+        router.addRoute("GET", "/products", products);
+        router.addRoute("GET", "/wishlist", wishlist);
+        router.addRoute("POST", "/wishlist", wishlist);
+        router.addRoute("DELETE", "/wishlist", wishlist);
+        router.addRoute("GET", "/user/products", wishlist);
+        router.addRoute("GET", "/notifications", new NotificationHandler()
         );
 
         UserDOA userDOA = new UserDOA();

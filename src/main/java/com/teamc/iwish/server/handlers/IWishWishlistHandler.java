@@ -43,8 +43,15 @@ public class IWishWishlistHandler implements RequestHandler {
              break;
              case "POST" :
                 WishList item = ResponseUtil.readBody(exchange, WishList.class);
+                 if (doa.isInWishlist(item.getUserId(), item.getProductId())) {
+                    sendFail(409, "Product is already in the wishlist", exchange);
+                    break;
+                }
                 doa.addPTWLById( item.getUserId(), item.getProductId());
                 ResponseUtil.sendJson(doa.finalAll(), 201, exchange);
+                break;
+              case "DELETE" :
+               removeWish(exchange);
                 break;
                 
         
@@ -81,6 +88,8 @@ public class IWishWishlistHandler implements RequestHandler {
                 sendFail(409, "Product is already in the wishlist", exchange);
                 return;
             }
+           
+                
             int rows = doa.addPTWLById(userId, productId);
             if (rows == 1) {
                 ResponseUtil.sendJson(Map.of(
@@ -103,6 +112,46 @@ public class IWishWishlistHandler implements RequestHandler {
             "message", message), statusCode, exchange);
     }
 
+         private void removeWish(HttpExchange exchange) throws Exception {
+        String query = exchange.getRequestURI().getQuery();
+        int userId = param(query, "userId");
+        int productId = param(query, "productId");
+
+        if (userId < 0 || productId < 0) {
+            sendFail(400, "userId and productId are required", exchange);
+            return;
+        }
+        if (!doa.isInWishlist(userId, productId)) {
+            sendFail(404, "Wish not found", exchange);
+            return;
+        }
+        if (doa.raisedFor(userId, productId) > 0) {
+            sendFail(409, "Wish has contributions and cannot be removed", exchange);
+            return;
+        }
+        
+        doa.removeFromWishlist(userId, productId);
+        ResponseUtil.sendJson(Map.of("success", true, "message", "Wish removed"), 200, exchange);
+    }
+
+    // returns the number after "name=" in the query, or -1 if missing or not a number
+    private int param(String query, String name) {
+        if (query == null) return -1;
+        for (String part : query.split("&")) {
+            String[] pair = part.split("=");
+            if (pair.length == 2 && pair[0].equals(name)) {
+                try {
+                    return Integer.parseInt(pair[1]);
+                } catch (NumberFormatException ex) {
+                    return -1;
+                }
+            }
+        }
+        return -1;
+    }
+     
 }
+
+
     
 
