@@ -17,12 +17,14 @@ public class NotificationService {
 
     private final NotificationDOA doa = new NotificationDOA();
 
-   
+    // ينادى عليها بعد أي contribution جديدة: لو الهدية اكتملت تبعت للمساهمين ولصاحب الهدية
     public int notifyContributorsIfCompleted(int wishOwnerId, int productId) throws SQLException {
         if (!doa.isItemCompleted(wishOwnerId, productId)) {
             return 0;
         }
-        return doa.notifyContributors(wishOwnerId, productId);
+        int toContributors = doa.notifyContributors(wishOwnerId, productId);
+        int toOwner = doa.notifyOwner(wishOwnerId, productId);
+        return toContributors + toOwner;
     }
 
     public List<Map<String, Object>> getUserNotifications(int userId) throws SQLException {
