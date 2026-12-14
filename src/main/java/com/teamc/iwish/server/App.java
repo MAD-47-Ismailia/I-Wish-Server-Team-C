@@ -24,6 +24,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import com.teamc.iwish.server.handlers.ContributionHandler;
 
 /**
  * JavaFX App
@@ -120,6 +121,8 @@ public class App extends Application {
         router.addRoute("POST", "/chats/messages", conversationHandler);
         router.addRoute("POST", "/chats/messages/send", conversationHandler);
 
+        router.addRoute("POST", "/contributions", new ContributionHandler());
+        
         HttpServer newServer = HttpServer.create(
                 new InetSocketAddress(PORT), 0
         );
