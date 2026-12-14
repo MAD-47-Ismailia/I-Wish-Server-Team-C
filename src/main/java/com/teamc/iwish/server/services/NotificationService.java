@@ -17,7 +17,6 @@ public class NotificationService {
 
     private final NotificationDOA doa = new NotificationDOA();
 
-    // ينادى عليها بعد أي contribution جديدة: لو الهدية اكتملت تبعت للمساهمين ولصاحب الهدية
     public int notifyContributorsIfCompleted(int wishOwnerId, int productId) throws SQLException {
         if (!doa.isItemCompleted(wishOwnerId, productId)) {
             return 0;

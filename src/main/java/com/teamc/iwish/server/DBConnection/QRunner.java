@@ -13,29 +13,55 @@ import java.sql.Statement;
 
 public class QRunner {
 
-    public int update(String sql, Object... params) throws SQLException {
-        try (Connection c = DatabaseConnection.getConnection();
-             PreparedStatement s = c.prepareStatement(sql)) {
+    @FunctionalInterface
+    public interface TransactionWork<T> {
+        T execute(Connection connection) throws SQLException;
+    }
 
-            setParams(s, params);
-            return s.executeUpdate();
+    public int update(String sql, Object... params) throws SQLException {
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            setParams(statement, params);
+            return statement.executeUpdate();
         }
     }
 
     public List<Map<String, Object>> query(String sql, Object... params) throws SQLException {
-        try (Connection c = DatabaseConnection.getConnection();
-             PreparedStatement s = c.prepareStatement(sql)) {
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            return query(connection, sql, params);
+        }
+    }
+    
+    public int update(
+            Connection connection,
+            String sql,
+            Object... params
+    ) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setParams(statement, params);
+            return statement.executeUpdate();
+        }
+    }
 
-            setParams(s, params);
+    public List<Map<String, Object>> query(
+            Connection connection,
+            String sql,
+            Object... params
+    ) throws SQLException {
 
-            try (ResultSet rs = s.executeQuery()) {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            setParams(statement, params);
+            
+            try (ResultSet rs = statement.executeQuery()) {
                 ResultSetMetaData meta = rs.getMetaData();
                 List<Map<String, Object>> rows = new ArrayList<>();
-
                 while (rs.next()) {
                     Map<String, Object> row = new LinkedHashMap<>();
                     for (int i = 1; i <= meta.getColumnCount(); i++) {
-                        row.put(meta.getColumnLabel(i), rs.getObject(i));
+                        row.put(
+                                meta.getColumnLabel(i),
+                                rs.getObject(i)
+                        );
                     }
                     rows.add(row);
                 }
@@ -44,17 +70,47 @@ public class QRunner {
         }
     }
 
-    private void setParams(PreparedStatement statement, Object[] params) throws SQLException {
-        for (int i = 0; i < params.length; i++) {
-            statement.setObject(i + 1, params[i]);
+    public <T> T transaction(TransactionWork<T> work) throws SQLException {
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                T result = work.execute(connection);
+                connection.commit();
+                return result;
+            } catch (SQLException | RuntimeException ex) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackException) {
+                    ex.addSuppressed(rollbackException);
+                }
+                throw ex;
+            } finally {
+                try {
+                    connection.setAutoCommit(true);
+                } catch (SQLException ignored) {
+                }
+            }
         }
     }
-    
-    public void execute(String sql) throws SQLException {
-        try (Connection c = DatabaseConnection.getConnection();
-             Statement s = c.createStatement()) {
 
-            s.execute(sql);
+    public void execute(String sql) throws SQLException {
+
+        try (Connection connection =
+                DatabaseConnection.getConnection();
+             Statement statement = connection.createStatement()) {
+
+            statement.execute(sql);
+        }
+    }
+
+    private void setParams(
+            PreparedStatement statement,
+            Object[] params
+    ) throws SQLException {
+
+        for (int i = 0; i < params.length; i++) {
+
+            statement.setObject(i + 1, params[i]);
         }
     }
 }
