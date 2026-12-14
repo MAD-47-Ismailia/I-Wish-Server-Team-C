@@ -62,6 +62,19 @@ public class IWishFriendsHandler implements RequestHandler {
                         ResponseUtil.sendError(405, "Method not allowed", exchange);
                 }
                 break;
+                
+            case "DELETE":
+                switch (path) {
+                    case "/friends":
+                        removeFriend(exchange);
+                        break;
+                   case "/friends/requests":
+                        cancelRequest(exchange);
+                        break;     
+                    default:
+                        ResponseUtil.sendError(405, "Method not allowed", exchange);
+                }
+                break;
             default:
                 ResponseUtil.sendError(405, "Method not allowed", exchange);
         }
@@ -162,4 +175,48 @@ public class IWishFriendsHandler implements RequestHandler {
         }
         ResponseUtil.sendJson(doa.searchUsersWithStatus(q, userId), 200, exchange);
     }
+    
+        private void removeFriend(HttpExchange exchange) throws Exception {
+        String rawQuery = exchange.getRequestURI().getQuery();
+        if (rawQuery == null || !rawQuery.contains("userId=") || !rawQuery.contains("friendId=")) {
+            ResponseUtil.sendError(400, "userId and friendId are required", exchange);
+            return;
+        }
+        int userId = 0;
+        int friendId = 0;
+        for (String part : rawQuery.split("&")) {
+            if (part.startsWith("userId=")) userId = Integer.parseInt(part.replace("userId=", ""));
+            if (part.startsWith("friendId=")) friendId = Integer.parseInt(part.replace("friendId=", ""));
+        }
+
+        int rows = doa.endFriendship(userId, friendId, "accepted", "idele");
+        if (rows == 0) {
+            ResponseUtil.sendError(404, "You are not friends with this user", exchange);
+            return;
+        }
+        ResponseUtil.sendJson(Map.of("status", "idele"), 200, exchange);
+    }
+        
+            private void cancelRequest(HttpExchange exchange) throws Exception {
+        String rawQuery = exchange.getRequestURI().getQuery();
+        if (rawQuery == null || !rawQuery.contains("userId=") || !rawQuery.contains("friendId=")) {
+            ResponseUtil.sendError(400, "userId and friendId are required", exchange);
+            return;
+        }
+        int userId = 0;
+        int friendId = 0;
+        for (String part : rawQuery.split("&")) {
+            if (part.startsWith("userId=")) userId = Integer.parseInt(part.replace("userId=", ""));
+            if (part.startsWith("friendId=")) friendId = Integer.parseInt(part.replace("friendId=", ""));
+        }
+
+        int rows = doa.cancelRequest(userId, friendId, "pending", "idele");
+        if (rows == 0) {
+            ResponseUtil.sendError(404, "No pending request from you to this user", exchange);
+            return;
+        }
+        ResponseUtil.sendJson(Map.of("status", "idele"), 200, exchange);
+    }
+    
+    
 }

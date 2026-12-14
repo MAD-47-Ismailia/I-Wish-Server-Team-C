@@ -131,4 +131,20 @@ public class FriendshipDOA {
             """, userId, status, userId, status);
     }
     
+        public int endFriendship(int userId, int friendId, String fromStatus, String toStatus) throws SQLException {
+        return db.update("""
+            UPDATE friendships
+            SET status = ?, updated_at = now()
+            WHERE status = ?
+              AND ((sender_id = ? AND receiver_id = ?)
+                OR (sender_id = ? AND receiver_id = ?))
+            """, toStatus, fromStatus, userId, friendId, friendId, userId);
+    }
+        public int cancelRequest(int senderId, int receiverId, String fromStatus, String toStatus) throws SQLException {
+        return db.update("""
+            UPDATE friendships
+            SET status = ?, updated_at = now()
+            WHERE sender_id = ? AND receiver_id = ? AND status = ?
+            """, toStatus, senderId, receiverId, fromStatus);
+    }
 }
