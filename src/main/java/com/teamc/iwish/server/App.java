@@ -12,6 +12,7 @@ import com.teamc.iwish.server.handlers.UserHandler;
 import com.teamc.iwish.server.handlers.IWishProductsHandler;
 import com.teamc.iwish.server.handlers.AuthHandler;
 import com.teamc.iwish.server.handlers.ConversationHandler;
+import com.teamc.iwish.server.handlers.IWishFriendsHandler;
 import com.teamc.iwish.server.handlers.IWishWishlistHandler;
 import com.teamc.iwish.server.websocket.ChatWebSocketServer;
 import com.teamc.iwish.server.handlers.NotificationHandler;
@@ -97,7 +98,15 @@ public class App extends Application {
         router.addRoute("DELETE", "/wishlist", wishlist);
         router.addRoute("GET", "/user/products", wishlist);
         router.addRoute("GET", "/notifications", new NotificationHandler()
+                
+                
         );
+        IWishFriendsHandler friends = new IWishFriendsHandler();
+router.addRoute("POST", "/friends/requests", friends);
+router.addRoute("GET", "/friends/requests", friends);
+router.addRoute("PUT", "/friends/requests", friends);
+router.addRoute("GET", "/friends", friends);
+router.addRoute("GET", "/friends/search", friends);
 
         UserDOA userDOA = new UserDOA();
         AuthService authService = new AuthService(userDOA);
