@@ -1,12 +1,13 @@
 package com.teamc.iwish.server;
 
+import com.teamc.iwish.server.router.RequestLoggingFilter;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.function.Consumer;
 import com.sun.net.httpserver.HttpServer;
-import com.teamc.iwish.server.DBConnection.DatabaseConnection;
+import com.teamc.iwish.server.database.DatabaseConnection;
 import com.teamc.iwish.server.doa.UserDOA;
 import com.teamc.iwish.server.handlers.UserHandler;
 import com.teamc.iwish.server.handlers.IWishProductsHandler;

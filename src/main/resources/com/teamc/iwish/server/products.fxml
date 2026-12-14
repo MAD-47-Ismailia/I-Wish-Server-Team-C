@@ -17,7 +17,7 @@
 
 <VBox xmlns="http://javafx.com/javafx/26"
       xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.teamc.iwish.server.ProductsController"
+      fx:controller="com.teamc.iwish.server.controller.ProductsController"
       styleClass="dashboard"
       spacing="20">
 

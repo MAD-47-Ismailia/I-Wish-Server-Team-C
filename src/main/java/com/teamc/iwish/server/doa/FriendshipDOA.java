@@ -3,7 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.teamc.iwish.server.doa;
-import com.teamc.iwish.server.DBConnection.QRunner;
+import com.teamc.iwish.server.database.QRunner;
 import com.teamc.iwish.server.model.User;
 import java.sql.SQLException;
 import java.util.List;
