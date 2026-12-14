@@ -8,8 +8,6 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 public class PrimaryController {
@@ -28,18 +26,6 @@ public class PrimaryController {
     @FXML
     private Button serverControlButton;
     @FXML
-    private Label registeredUsersValue;
-    @FXML
-    private Label onlineClientsValue;
-    @FXML
-    private Label giftsCompletedValue;
-    @FXML
-    private Label wishesInListsValue;
-    @FXML
-    private VBox onlineUsersBox;
-    @FXML
-    private VBox recentActivityBox;
-    @FXML
     private Button navDashboard;
     @FXML
     private Button navProducts;
@@ -47,6 +33,8 @@ public class PrimaryController {
     private VBox dashboardView;
     @FXML
     private VBox productsView;
+    @FXML
+    private VBox recentActivityBox;
 
     public void initialize() {
         updateServerStatus(
@@ -88,7 +76,7 @@ public class PrimaryController {
             button.getStyleClass().add("nav-button-active");
         }
     }
-    
+
     @FXML
     private void handleToggleServer() {
         serverControlButton.setDisable(true);
@@ -135,9 +123,7 @@ public class PrimaryController {
 
     private void stopServer() {
         serverStatusTitle.setText("Stopping server...");
-        serverStatusDescription.setText(
-                "Closing active server."
-        );
+        serverStatusDescription.setText("Closing active server.");
 
         Thread thread = new Thread(() -> {
             try {
@@ -171,14 +157,9 @@ public class PrimaryController {
     ) {
 
         if (online) {
-            portBadge.setText(
-                    "HTTP • Port " + httpPort + " • Active"
-            );
+            portBadge.setText("HTTP • Port " + httpPort + " • Active");
 
-            // WebSocket server badge
-            socketBadge.setText(
-                    "WebSocket • Port " + webSocketPort + " • Active"
-            );
+            socketBadge.setText("WebSocket • Port " + webSocketPort + " • Active");
 
             serverStatusTitle.setText("Servers are running");
 
@@ -190,20 +171,16 @@ public class PrimaryController {
 
             serverControlButton.getStyleClass().remove("btn-primary");
 
-
-            if (!serverControlButton.getStyleClass()
-                    .contains("btn-danger")) {
+            if (!serverControlButton.getStyleClass().contains("btn-danger")) {
                 serverControlButton.getStyleClass().add("btn-danger");
             }
 
         } else {
 
-            // HTTP server badge
             portBadge.setText(
                     "HTTP • Port " + App.PORT + " • Offline"
             );
 
-            // WebSocket server badge
             socketBadge.setText(
                     "WebSocket • Port " + App.WEBSOCKET_PORT + " • Offline"
             );
@@ -218,9 +195,7 @@ public class PrimaryController {
 
             serverControlButton.getStyleClass().remove("btn-danger");
 
-
-            if (!serverControlButton.getStyleClass()
-                    .contains("btn-primary")) {
+            if (!serverControlButton.getStyleClass().contains("btn-primary")) {
                 serverControlButton.getStyleClass().add("btn-primary");
             }
         }
@@ -257,69 +232,5 @@ public class PrimaryController {
     private void handleClearActivity() {
         recentActivityBox.getChildren().clear();
         addActivity("Activity history cleared");
-    }
-
-    public void addOnlineUser(String name, String ipAddress, String connectedAt) {
-        Platform.runLater(() -> {
-            onlineUsersBox.getChildren().removeIf(
-                    node -> node instanceof Label label
-                    && label.getStyleClass().contains("empty-state")
-            );
-
-            HBox row = new HBox(15);
-            row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
-            row.getStyleClass().add("user-row");
-
-            Label nameLabel = new Label(name);
-            Label ipLabel = new Label(ipAddress);
-            Label timeLabel = new Label(connectedAt);
-
-            nameLabel.getStyleClass().add("user-name");
-            ipLabel.getStyleClass().add("user-info");
-            timeLabel.getStyleClass().add("user-info");
-
-            nameLabel.setMaxWidth(Double.MAX_VALUE);
-            ipLabel.setMaxWidth(Double.MAX_VALUE);
-            timeLabel.setMaxWidth(Double.MAX_VALUE);
-
-            HBox.setHgrow(nameLabel, Priority.ALWAYS);
-            HBox.setHgrow(ipLabel, Priority.ALWAYS);
-            HBox.setHgrow(timeLabel, Priority.ALWAYS);
-
-            row.getChildren().addAll(nameLabel, ipLabel, timeLabel);
-
-            onlineUsersBox.getChildren().add(row);
-            onlineClientsValue.setText(
-                    String.valueOf(onlineUsersBox.getChildren().size())
-            );
-        });
-    }
-
-    public void removeOnlineUser(String name) {
-        Platform.runLater(() -> {
-            onlineUsersBox.getChildren().removeIf(node ->
-                    node instanceof HBox row
-                    && !row.getChildren().isEmpty()
-                    && row.getChildren().get(0) instanceof Label label
-                    && label.getText().equals(name)
-            );
-            onlineClientsValue.setText(
-                    String.valueOf(onlineUsersBox.getChildren().size())
-            );
-        });
-    }
-
-    public void updateStatistics(
-            int registeredUsers,
-            int onlineClients,
-            int giftsCompleted,
-            int wishesInLists
-    ) {
-        Platform.runLater(() -> {
-            registeredUsersValue.setText(String.valueOf(registeredUsers));
-            onlineClientsValue.setText(String.valueOf(onlineClients));
-            giftsCompletedValue.setText(String.valueOf(giftsCompleted));
-            wishesInListsValue.setText(String.valueOf(wishesInLists));
-        });
     }
 }
