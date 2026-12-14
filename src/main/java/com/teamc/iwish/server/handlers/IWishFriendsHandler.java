@@ -136,7 +136,6 @@ public class IWishFriendsHandler implements RequestHandler {
         int userId = Integer.parseInt(query.replace("userId=", ""));
         ResponseUtil.sendJson(doa.findFriends(userId, "accepted"), 200, exchange);
     }
-    private static final int FRESH_MINUTES = 5;
 
     private void listFreshWishes(HttpExchange exchange) throws Exception {
          String query = exchange.getRequestURI().getQuery();
@@ -145,7 +144,7 @@ public class IWishFriendsHandler implements RequestHandler {
              return;
     }
          int userId = Integer.parseInt(query.replace("userId=", ""));
-         ResponseUtil.sendJson(doa.findFreshWishes(userId, FRESH_MINUTES), 200, exchange);
+         ResponseUtil.sendJson(doa.findFreshWishes(userId), 200, exchange);
 }
 
     private void searchUsers(HttpExchange exchange) throws Exception {
@@ -164,5 +163,3 @@ public class IWishFriendsHandler implements RequestHandler {
         ResponseUtil.sendJson(doa.searchUsersWithStatus(q, userId), 200, exchange);
     }
 }
-    
-
