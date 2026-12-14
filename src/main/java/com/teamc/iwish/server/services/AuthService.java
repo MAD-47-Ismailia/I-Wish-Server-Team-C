@@ -5,7 +5,7 @@
 package com.teamc.iwish.server.services;
 
 import com.teamc.iwish.server.doa.UserDOA;
-import com.teamc.iwish.server.dto.request.SignupRequest;
+import com.teamc.iwish.server.dto.request.auth.SignupRequest;
 import com.teamc.iwish.server.model.User;
 import java.sql.SQLException;
 import java.util.List;

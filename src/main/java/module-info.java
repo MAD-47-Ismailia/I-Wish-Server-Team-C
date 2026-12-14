@@ -13,6 +13,8 @@ module com.teamc.iwish.server {
     opens com.teamc.iwish.server.dto.response to com.google.gson;
     opens com.teamc.iwish.server.dto.request to com.google.gson;
     opens com.teamc.iwish.server.controller to javafx.fxml;
+    opens com.teamc.iwish.server.dto.request.chat to com.google.gson;
+    opens com.teamc.iwish.server.dto.request.auth to com.google.gson;
 
     exports com.teamc.iwish.server;
     exports com.teamc.iwish.server.dto.request;
