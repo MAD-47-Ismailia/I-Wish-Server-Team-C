@@ -1,6 +1,6 @@
 
 package com.teamc.iwish.server.doa;
-import com.teamc.iwish.server.DBConnection.QRunner;
+import com.teamc.iwish.server.database.QRunner;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;

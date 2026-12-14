@@ -4,7 +4,7 @@
  */
 package com.teamc.iwish.server.doa;
 
-import com.teamc.iwish.server.DBConnection.QRunner;
+import com.teamc.iwish.server.database.QRunner;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.Connection;

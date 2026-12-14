@@ -1,4 +1,4 @@
-package com.teamc.iwish.server.DBConnection;
+package com.teamc.iwish.server.database;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

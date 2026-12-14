@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
  */
-package com.teamc.iwish.server;
+package com.teamc.iwish.server.controller;
 
 import com.teamc.iwish.server.doa.ProductDOA;
 import com.teamc.iwish.server.model.Product;

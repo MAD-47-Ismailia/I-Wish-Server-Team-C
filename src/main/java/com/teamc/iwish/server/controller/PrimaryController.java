@@ -1,5 +1,6 @@
-package com.teamc.iwish.server;
+package com.teamc.iwish.server.controller;
 
+import com.teamc.iwish.server.App;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;

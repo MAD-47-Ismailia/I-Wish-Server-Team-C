@@ -11,7 +11,7 @@
 
 <HBox xmlns="http://javafx.com/javafx/26"
       xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.teamc.iwish.server.PrimaryController"
+     fx:controller="com.teamc.iwish.server.controller.PrimaryController"
       spacing="24"
       styleClass="dashboard">
 

@@ -5,11 +5,11 @@
 package com.teamc.iwish.server.handlers;
 
 import com.sun.net.httpserver.HttpExchange;
-import com.teamc.iwish.server.dto.request.CreatePrivateChatRequest;
-import com.teamc.iwish.server.dto.request.JoinSecretChatRequest;
-import com.teamc.iwish.server.dto.request.GetMessagesRequest;
-import com.teamc.iwish.server.dto.request.GetUserConversationsRequest;
-import com.teamc.iwish.server.dto.request.SendMessageRequest;
+import com.teamc.iwish.server.dto.request.chat.CreatePrivateChatRequest;
+import com.teamc.iwish.server.dto.request.chat.JoinSecretChatRequest;
+import com.teamc.iwish.server.dto.request.chat.GetMessagesRequest;
+import com.teamc.iwish.server.dto.request.chat.GetUserConversationsRequest;
+import com.teamc.iwish.server.dto.request.chat.SendMessageRequest;
 import com.teamc.iwish.server.model.Conversation;
 import com.teamc.iwish.server.model.Message;
 import com.teamc.iwish.server.response.ResponseUtil;
