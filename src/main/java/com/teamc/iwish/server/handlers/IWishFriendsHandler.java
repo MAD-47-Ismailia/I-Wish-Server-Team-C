@@ -43,6 +43,9 @@ public class IWishFriendsHandler implements RequestHandler {
                     case "/friends":
                         listFriends(exchange);
                         break;
+                    case "/friends/wishes":
+                         listFreshWishes(exchange);
+                         break;
                     case "/friends/search":
                         searchUsers(exchange);
                         break;
@@ -134,6 +137,16 @@ public class IWishFriendsHandler implements RequestHandler {
         ResponseUtil.sendJson(doa.findFriends(userId, "accepted"), 200, exchange);
     }
 
+    private void listFreshWishes(HttpExchange exchange) throws Exception {
+         String query = exchange.getRequestURI().getQuery();
+         if (query == null || !query.startsWith("userId=")) {
+             ResponseUtil.sendError(400, "userId is required", exchange);
+             return;
+    }
+         int userId = Integer.parseInt(query.replace("userId=", ""));
+         ResponseUtil.sendJson(doa.findFreshWishes(userId), 200, exchange);
+}
+
     private void searchUsers(HttpExchange exchange) throws Exception {
         String rawQuery = exchange.getRequestURI().getQuery();
         if (rawQuery == null || !rawQuery.contains("userId=")) {
@@ -150,5 +163,3 @@ public class IWishFriendsHandler implements RequestHandler {
         ResponseUtil.sendJson(doa.searchUsersWithStatus(q, userId), 200, exchange);
     }
 }
-    
-

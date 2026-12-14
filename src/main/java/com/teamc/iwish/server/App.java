@@ -108,6 +108,7 @@ router.addRoute("GET", "/friends/requests", friends);
 router.addRoute("PUT", "/friends/requests", friends);
 router.addRoute("GET", "/friends", friends);
 router.addRoute("GET", "/friends/search", friends);
+router.addRoute("GET", "/friends/wishes", friends);
 
         UserDOA userDOA = new UserDOA();
         AuthService authService = new AuthService(userDOA);
