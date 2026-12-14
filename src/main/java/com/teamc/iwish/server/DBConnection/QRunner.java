@@ -51,10 +51,10 @@ public class QRunner {
     }
     
     public void execute(String sql) throws SQLException {
-    try (Connection c = DatabaseConnection.getConnection();
-         Statement s = c.createStatement()) {
+        try (Connection c = DatabaseConnection.getConnection();
+             Statement s = c.createStatement()) {
 
-        s.execute(sql);
+            s.execute(sql);
+        }
     }
-}
 }

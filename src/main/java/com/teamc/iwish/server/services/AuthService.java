@@ -92,7 +92,7 @@ public class AuthService {
         }
     }
     
-    private void validateUsernameAvailablity(String username)
+    public void validateUsernameAvailablity(String username)
             throws SQLException {
 
         if (userDOA.existsByUsername(username)) {
@@ -105,7 +105,7 @@ public class AuthService {
         }
     }
     
-    private void validateEmailAvailablity(String email)
+    public void validateEmailAvailablity(String email)
             throws SQLException {
 
         if (userDOA.existsByEmail(email)) {

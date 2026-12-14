@@ -10,6 +10,8 @@ import com.sun.net.httpserver.HttpExchange;
 import com.teamc.iwish.server.doa.UserDOA;
 import com.teamc.iwish.server.dto.request.LoginRequest;
 import com.teamc.iwish.server.dto.request.SignupRequest;
+import com.teamc.iwish.server.dto.request.ValidetEmailUniqueRequest;
+import com.teamc.iwish.server.dto.request.ValidetUsernameUniqueRequest;
 import com.teamc.iwish.server.dto.response.UserResponse;
 import com.teamc.iwish.server.response.ResponseUtil;
 import com.teamc.iwish.server.services.AuthService;
@@ -32,6 +34,8 @@ public class AuthHandler implements RequestHandler {
 
     private final String SIGNUP_ROUTE = "/auth/signup";
     private final String LOGIN_ROUTE = "/auth/login";
+    private final String VALIDATE_EMAIL_ROUTE = "/auth/email";
+    private final String VALIDATE_USERNAME_ROUTE = "/auth/username";
 
     public AuthHandler(AuthService authService) {
         this.authService = authService;
@@ -60,6 +64,20 @@ public class AuthHandler implements RequestHandler {
                     }
 
                     handleLogin(exchange);
+                    break;
+                case VALIDATE_EMAIL_ROUTE:
+                    if(!method.equals("POST")) {
+                        methodNotAllowed(exchange);
+                        return;
+                    }
+                    handleEmailUniquenes(exchange);
+                    break;
+                case VALIDATE_USERNAME_ROUTE:
+                    if(!method.equals("POST")) {
+                        methodNotAllowed(exchange);
+                        return;
+                    }
+                    handleUsernameUniquenes(exchange);
                     break;
                  case "/users":
                     if (!method.equals("GET")) {
@@ -100,6 +118,67 @@ public class AuthHandler implements RequestHandler {
         );
     }
     
+    private void handleEmailUniquenes(HttpExchange exchange) throws Exception {
+        String body = new String(
+                exchange.getRequestBody().readAllBytes(),
+                StandardCharsets.UTF_8
+        );
+        ValidetEmailUniqueRequest request =
+                gson.fromJson(body, ValidetEmailUniqueRequest.class);
+
+        try {
+            authService.validateEmailAvailablity(request.getEmail());
+            ResponseUtil.sendResponse(
+                    gson.toJson(Map.of(
+                            "available", true,
+                            "message", "Email is available"
+                    )),
+                    200,
+                    exchange
+            );
+
+        } catch (IllegalArgumentException ex) {
+            ResponseUtil.sendResponse(
+                    gson.toJson(Map.of(
+                            "available", false,
+                            "message", ex.getMessage()
+                    )),
+                    200,
+                    exchange
+            );
+        }
+    }
+    
+    private void handleUsernameUniquenes(HttpExchange exchange) throws Exception {
+        String body = new String(
+                exchange.getRequestBody().readAllBytes(),
+                StandardCharsets.UTF_8
+        );
+        ValidetUsernameUniqueRequest request =
+                gson.fromJson(body, ValidetUsernameUniqueRequest.class);
+
+        try {
+            authService.validateUsernameAvailablity(request.getUsername());
+            ResponseUtil.sendResponse(
+                    gson.toJson(Map.of(
+                            "available", true,
+                            "message", "Username is available"
+                    )),
+                    200,
+                    exchange
+            );
+        } catch (IllegalArgumentException ex) {
+            ResponseUtil.sendResponse(
+                    gson.toJson(Map.of(
+                            "available", false,
+                            "message", ex.getMessage()
+                    )),
+                    200,
+                    exchange
+            );
+        }
+    }
+     
     private void handleLogin(HttpExchange exchange) throws Exception {
 
         String body = new String(
