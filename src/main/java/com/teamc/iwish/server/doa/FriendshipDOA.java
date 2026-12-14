@@ -93,6 +93,25 @@ public class FriendshipDOA {
             WHERE id = ? AND receiver_id = ? AND status = ?
             """, newStatus, friendshipId, receiverId, requiredCurrentStatus);
     }
+    public List<Map<String, Object>> findFreshWishes(int userId, int minutes) throws SQLException {
+    return db.query("""
+        SELECT u.id AS owner_id, u.full_name AS owner_name,
+               p.id AS product_id, p.name, p.description, p.price, p.image_url,
+               FLOOR(EXTRACT(EPOCH FROM (now() - w.added_at)) / 60)::int AS minutes_ago,
+               COALESCE((SELECT SUM(c.amount) FROM contribution c
+                         WHERE c.wish_owner_id = w.user_id
+                           AND c.product_id = w.product_id), 0) AS raised
+        FROM wishlist w
+        JOIN users u ON u.id = w.user_id
+        JOIN products p ON p.id = w.product_id
+        WHERE w.added_at >= now() - make_interval(mins => ?)
+          AND EXISTS (SELECT 1 FROM friendships f
+                      WHERE f.status = 'accepted'
+                        AND ((f.sender_id = ? AND f.receiver_id = w.user_id)
+                          OR (f.receiver_id = ? AND f.sender_id = w.user_id)))
+        ORDER BY w.added_at DESC
+        """, minutes, userId, userId);
+}
 
     public List<Map<String, Object>> findFriends(int userId, String status) throws SQLException {
         return db.query("""
