@@ -24,8 +24,8 @@ import java.util.function.Consumer;
  * @author youssefmohamed
  */
 public class ChatWebSocketServer extends WebSocketServer {
-    
-private final ConversationService conversationService;
+
+    private final ConversationService conversationService;
     private final MessageService messageService;
     private final Consumer<String> logger;
 
@@ -156,7 +156,7 @@ private final ConversationService conversationService;
                     message.getCreatedAt().toString()
             );
         } else {
-            messageJson.add("createdAt", null);
+            messageJson.add("createdAt", com.google.gson.JsonNull.INSTANCE);
         }
 
         JsonObject response = new JsonObject();
