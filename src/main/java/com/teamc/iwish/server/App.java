@@ -100,12 +100,14 @@ public class App extends Application {
                 
         );
         IWishFriendsHandler friends = new IWishFriendsHandler();
-router.addRoute("POST", "/friends/requests", friends);
-router.addRoute("GET", "/friends/requests", friends);
-router.addRoute("PUT", "/friends/requests", friends);
-router.addRoute("GET", "/friends", friends);
-router.addRoute("GET", "/friends/search", friends);
-router.addRoute("GET", "/friends/wishes", friends);
+        router.addRoute("POST", "/friends/requests", friends);
+        router.addRoute("GET", "/friends/requests", friends);
+        router.addRoute("PUT", "/friends/requests", friends);
+        router.addRoute("GET", "/friends", friends);
+        router.addRoute("GET", "/friends/search", friends);
+        router.addRoute("GET", "/friends/wishes", friends);
+        router.addRoute("DELETE", "/friends", friends);
+        router.addRoute("DELETE", "/friends/requests", friends);
 
         UserDOA userDOA = new UserDOA();
         AuthService authService = new AuthService(userDOA);
