@@ -78,8 +78,3 @@ public class WishListDOA {
     
     
 }
-    public int removeFromWishlist(int userId, int productId) throws SQLException {
-        return db.update("DELETE FROM wishlist WHERE user_id = ? AND product_id = ?",
-                     userId, productId);
-    }
-}
