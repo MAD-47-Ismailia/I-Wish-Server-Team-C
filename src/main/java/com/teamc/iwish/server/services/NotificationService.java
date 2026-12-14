@@ -17,7 +17,6 @@ public class NotificationService {
 
     private final NotificationDOA doa = new NotificationDOA();
 
-   
     public int notifyContributorsIfCompleted(int wishOwnerId, int productId) throws SQLException {
         if (!doa.isItemCompleted(wishOwnerId, productId)) {
             return 0;
