@@ -1,6 +1,7 @@
 package com.teamc.iwish.server.DBConnection;
 
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
@@ -13,6 +14,11 @@ import java.sql.Statement;
 
 public class QRunner {
 
+    @FunctionalInterface
+    public interface TransactionWork<T> {
+        T execute(Connection connection) throws SQLException;
+    }
+    
     public int update(String sql, Object... params) throws SQLException {
         try (Connection c = DatabaseConnection.getConnection();
              PreparedStatement s = c.prepareStatement(sql)) {
@@ -43,7 +49,31 @@ public class QRunner {
             }
         }
     }
-
+    
+    public <T> T transaction(TransactionWork<T> work)throws SQLException {
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                T result = work.execute(connection);
+                connection.commit();
+                return result;
+            } catch (SQLException | RuntimeException ex) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackException) {
+                    ex.addSuppressed(rollbackException);
+                }
+                throw ex;
+            } finally {
+                try {
+                    connection.setAutoCommit(true);
+                } catch (SQLException ignored) {
+                    // Connection will be closed by try-with-resources.
+                }
+            }
+        }
+    }
+    
     private void setParams(PreparedStatement statement, Object[] params) throws SQLException {
         for (int i = 0; i < params.length; i++) {
             statement.setObject(i + 1, params[i]);
