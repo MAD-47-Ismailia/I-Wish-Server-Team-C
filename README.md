@@ -115,5 +115,5 @@ Base URL: `http://localhost:8000`
 
 <!-- Replace <OWNER>/<REPO> with your GitHub repository path -->
 <a href="https://github.com/MAD-47-Ismailia/I-Wish-Server-Team-C/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=<OWNER>/<REPO>" alt="Contributors" />
+  img src="https://contrib.rocks/image?repo=MAD-47-Ismailia/I-Wish-Server-Team-C" alt="Contributors" />
 </a>
