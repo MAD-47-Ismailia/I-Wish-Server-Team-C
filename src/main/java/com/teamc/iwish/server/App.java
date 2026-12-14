@@ -12,6 +12,8 @@ import com.teamc.iwish.server.handlers.UserHandler;
 import com.teamc.iwish.server.router.Router;
 import com.teamc.iwish.server.handlers.IWishProductsHandler;
 import com.teamc.iwish.server.handlers.AuthHandler;
+import com.teamc.iwish.server.handlers.IWishWishlistHandler;
+import com.teamc.iwish.server.handlers.IWishFriendsHandler;
 import com.teamc.iwish.server.services.AuthService;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -72,6 +74,13 @@ public class App extends Application {
             router.addRoute("POST", "/auth/login", authHandler);
             router.addRoute("POST", "/auth/signup", authHandler);
             router.addRoute("GET", "/users", authHandler);
+
+            IWishFriendsHandler friends = new IWishFriendsHandler();
+            router.addRoute("POST", "/friends/requests", friends);
+            router.addRoute("GET", "/friends/requests", friends);
+            router.addRoute("PUT", "/friends/requests", friends);
+            router.addRoute("GET", "/friends", friends);
+            router.addRoute("GET", "/friends/search", friends);
             
             HttpServer myServer = HttpServer.create(
                     new InetSocketAddress(port), 0
