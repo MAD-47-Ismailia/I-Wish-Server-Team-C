@@ -110,11 +110,39 @@ public class ConversationDOA {
     ) throws SQLException {
 
         String sql = """
-            SELECT c.id, c.type, c.name, c.created_by, c.created_at,
-                   c.wish_owner_id, c.product_id
+            SELECT c.id,
+                   c.type,
+                   CASE
+                       WHEN c.type = 'SECRET' THEN COALESCE(
+                           CONCAT(COALESCE(owner_u.full_name, owner_u.username), ' - ', p.name),
+                           c.name
+                       )
+                       WHEN c.type = 'PRIVATE' THEN COALESCE(
+                           (
+                               SELECT COALESCE(other_u.full_name, other_u.username)
+                               FROM conversation_members other_cm
+                               INNER JOIN users other_u
+                                   ON other_u.id = other_cm.user_id
+                               WHERE other_cm.conversation_id = c.id
+                                 AND other_cm.user_id <> ?
+                                 AND other_cm.left_at IS NULL
+                               LIMIT 1
+                           ),
+                           c.name
+                       )
+                       ELSE c.name
+                   END AS name,
+                   c.created_by,
+                   c.created_at,
+                   c.wish_owner_id,
+                   c.product_id
             FROM conversations c
             INNER JOIN conversation_members cm
                 ON c.id = cm.conversation_id
+            LEFT JOIN users owner_u
+                ON owner_u.id = c.wish_owner_id
+            LEFT JOIN products p
+                ON p.id = c.product_id
             WHERE cm.user_id = ?
               AND cm.left_at IS NULL
               AND (
@@ -124,7 +152,7 @@ public class ConversationDOA {
             ORDER BY c.created_at DESC
             """;
 
-        List<Map<String, Object>> rows = db.query(sql, userId, userId);
+        List<Map<String, Object>> rows = db.query(sql, userId, userId, userId);
 
         List<Conversation> conversations = new ArrayList<>();
 
