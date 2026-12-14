@@ -30,29 +30,37 @@ public class QRunnerTest {
 //        System.out.println("Update Failed " + ex.getMessage());
 //        }
     
-//           QRunner db = new QRunner();
+           QRunner db = new QRunner();
 //            db.execute("ALTER TABLE users RENAME COLUMN name TO full_name");
 //             db.execute("ALTER TABLE users ADD COLUMN username VARCHAR(50)");
 //              System.out.println(db.query("SELECT * FROM wishlist"));
-//              System.out.println(db.query("SELECT id, full_name FROM users"));
+//              System.out.println(db.query("SELECT id, username, email FROM users WHERE username = 'LoginT';"));
 //              System.out.println(db.query("SELECT id, name FROM products"));
 
 //        db.execute(Files.readString(Path.of("database.sql")));
 //        System.out.println("database.sql done");
-//
+////
 //        db.execute(Files.readString(Path.of("seed.sql")));  // for seeding database anytime
 //        System.out.println("seed.sql done");
 //
 //        System.out.println(db.query("SELECT * FROM users"));
-//        System.out.println(db.query("SELECT * FROM products"));
+//        System.out.println(db.query("SELECT * FROM contribution"));
 //            System.out.println(new ProductDOA().findAll());
 
 
-             System.out.println(new WishListDOA().findWLBYId(6));
-            
+//             System.out.println(new WishListDOA().findWLBYId(6));
+//            int rows = db.update(
+//            "INSERT INTO contribution (contributer_id, wish_owner_id, product_id, amount) VALUES (?, ?, ?, ?)",
+//            17, 18, 5, 100);
+//        System.out.println("Rows inserted: " + rows);
+//        System.out.println(db.query("SELECT * FROM contribution"));
+//
+//    }
 
+int rows = db.update("DELETE FROM products WHERE id = ?", 9);
+System.out.println("Rows deleted: " + rows);
+System.out.println(db.query("SELECT id, name, image_url FROM products ORDER BY id"));
+    
     }
-    
-    
     
 }

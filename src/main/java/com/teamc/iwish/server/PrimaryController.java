@@ -12,12 +12,14 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 public class PrimaryController {
-
+    
     private static final DateTimeFormatter TIME_FORMAT =
             DateTimeFormatter.ofPattern("HH:mm");
 
     @FXML
     private Label portBadge;
+    @FXML
+    private Label socketBadge;
     @FXML
     private Label serverStatusTitle;
     @FXML
@@ -48,9 +50,9 @@ public class PrimaryController {
     public void initialize() {
         updateServerStatus(
                 App.isServerRunning(),
-                App.getServerPort()
+                App.getServerPort(),
+                App.getWebSocketPort()
         );
-
         showDashboard();
 
         addActivity("Dashboard initialized");
@@ -110,20 +112,18 @@ public class PrimaryController {
                 Platform.runLater(() -> {
                     updateServerStatus(
                             true,
-                            App.getServerPort()
+                            App.getServerPort(),
+                            App.getWebSocketPort()
                     );
-                    addActivity(
-                            "Server started on port "
-                            + App.getServerPort()
-                    );
+
+                    addActivity("HTTP server started on port " + App.getServerPort());
+                    addActivity("WebSocket server started on port " + App.getWebSocketPort());
                 });
             } catch (IOException | RuntimeException ex) {
                 log("Server startup failed: " + ex.getMessage());
                 Platform.runLater(() -> {
-                    updateServerStatus(false, -1);
-                    serverStatusDescription.setText(
-                            "Unable to start server."
-                    );
+                    updateServerStatus(false, -1, -1);
+                    serverStatusDescription.setText("Unable to start server.");
                 });
             }
         });
@@ -142,18 +142,18 @@ public class PrimaryController {
             try {
                 App.stopServer();
                 Platform.runLater(() -> {
-                    updateServerStatus(false, -1);
-                    addActivity("Server stopped");
+                    updateServerStatus(false, -1, -1);
+                    addActivity("HTTP and WebSocket servers stopped");
                 });
             } catch (RuntimeException ex) {
                 Platform.runLater(() -> {
                     addActivity(
-                            "Server shutdown failed: "
-                            + ex.getMessage()
+                            "Server shutdown failed: " + ex.getMessage()
                     );
                     updateServerStatus(
                             App.isServerRunning(),
-                            App.getServerPort()
+                            App.getServerPort(),
+                            App.getWebSocketPort()
                     );
                 });
             }
@@ -163,34 +163,67 @@ public class PrimaryController {
         thread.start();
     }
 
-    private void updateServerStatus(boolean online, int port) {
+    private void updateServerStatus(
+            boolean online,
+            int httpPort,
+            int webSocketPort
+    ) {
+
         if (online) {
-            portBadge.setText("Port " + port + " • Active");
-            serverStatusTitle.setText("Running on port " + port);
-            serverStatusDescription.setText(
-                    "Clients can sign in and sync wishlists right now."
+            portBadge.setText(
+                    "HTTP • Port " + httpPort + " • Active"
             );
+
+            // WebSocket server badge
+            socketBadge.setText(
+                    "WebSocket • Port " + webSocketPort + " • Active"
+            );
+
+            serverStatusTitle.setText("Servers are running");
+
+            serverStatusDescription.setText(
+                    "HTTP and WebSocket servers are accepting connections."
+            );
+
             serverControlButton.setText("Stop server");
+
             serverControlButton.getStyleClass().remove("btn-primary");
+
 
             if (!serverControlButton.getStyleClass()
                     .contains("btn-danger")) {
                 serverControlButton.getStyleClass().add("btn-danger");
             }
+
         } else {
-            portBadge.setText("Port " + App.PORT + " • Offline");
-            serverStatusTitle.setText("Server is offline");
-            serverStatusDescription.setText(
-                    "Start the server to allow clients to connect."
+
+            // HTTP server badge
+            portBadge.setText(
+                    "HTTP • Port " + App.PORT + " • Offline"
             );
+
+            // WebSocket server badge
+            socketBadge.setText(
+                    "WebSocket • Port " + App.WEBSOCKET_PORT + " • Offline"
+            );
+
+            serverStatusTitle.setText("Servers are offline");
+
+            serverStatusDescription.setText(
+                    "Start the servers to allow clients to connect."
+            );
+
             serverControlButton.setText("Start server");
+
             serverControlButton.getStyleClass().remove("btn-danger");
+
 
             if (!serverControlButton.getStyleClass()
                     .contains("btn-primary")) {
                 serverControlButton.getStyleClass().add("btn-primary");
             }
         }
+
         serverControlButton.setDisable(false);
     }
 
@@ -208,7 +241,7 @@ public class PrimaryController {
 
         recentActivityBox.getChildren().removeIf(
                 node -> node instanceof Label label
-                        && label.getStyleClass().contains("empty-state")
+                && label.getStyleClass().contains("empty-state")
         );
 
         recentActivityBox.getChildren().add(0, activity);
@@ -229,7 +262,7 @@ public class PrimaryController {
         Platform.runLater(() -> {
             onlineUsersBox.getChildren().removeIf(
                     node -> node instanceof Label label
-                            && label.getStyleClass().contains("empty-state")
+                    && label.getStyleClass().contains("empty-state")
             );
 
             HBox row = new HBox(15);

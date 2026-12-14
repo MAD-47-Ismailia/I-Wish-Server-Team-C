@@ -27,11 +27,11 @@ public class WishListDOA {
         );
     }
     
-    public int addPTWLById(int userId, int productId) throws SQLException {
+    public int addPTWLById(int userId, int productId ) throws SQLException {
             return db.update("INSERT INTO wishlist (user_id, product_id) VALUES (?, ?)", userId, productId);
 }
 
-    public List<Map<String, Object>> findWLBYId(int userId) throws SQLException {
+        public List<Map<String, Object>> findWLBYId(int userId) throws SQLException {
         return db.query(
             "SELECT p.id, p.name, p.description, p.price, p.image_url, " +
             "       COALESCE((SELECT SUM(c.amount) FROM contribution c " +
@@ -65,12 +65,19 @@ public class WishListDOA {
     }
     
     public double raisedFor(int userId, int productId) throws SQLException {
-        List<Map<String, Object>> rows = db.query(
-            "SELECT COALESCE(SUM(amount), 0) AS raised FROM contribution " +
-            "WHERE wish_owner_id = ? AND product_id = ?", userId, productId);
-        return ((Number) rows.get(0).get("raised")).doubleValue();
-    }
+    List<Map<String, Object>> rows = db.query(
+        "SELECT COALESCE(SUM(amount), 0) AS raised FROM contribution " +
+        "WHERE wish_owner_id = ? AND product_id = ?", userId, productId);
+    return ((Number) rows.get(0).get("raised")).doubleValue();
+}
 
+    public int removeFromWishlist(int userId, int productId) throws SQLException {
+        return db.update("DELETE FROM wishlist WHERE user_id = ? AND product_id = ?",
+                     userId, productId);
+}
+    
+    
+}
     public int removeFromWishlist(int userId, int productId) throws SQLException {
         return db.update("DELETE FROM wishlist WHERE user_id = ? AND product_id = ?",
                      userId, productId);

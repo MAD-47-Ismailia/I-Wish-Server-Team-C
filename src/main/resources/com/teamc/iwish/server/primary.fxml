@@ -12,6 +12,7 @@
 <HBox xmlns="http://javafx.com/javafx/26"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.teamc.iwish.server.PrimaryController"
+      spacing="24"
       styleClass="dashboard">
 
     <!-- ===== Sidebar ===== -->
@@ -22,7 +23,6 @@
             <Insets top="30" right="20" bottom="30" left="20"/>
         </padding>
 
-        <!-- Brand -->
         <HBox alignment="CENTER_LEFT" spacing="14">
             <padding>
                 <Insets bottom="30" left="8"/>
@@ -36,7 +36,6 @@
             </VBox>
         </HBox>
 
-        <!-- Navigation -->
         <Button fx:id="navDashboard"
                 text="Dashboard"
                 onAction="#showDashboard"
@@ -50,7 +49,6 @@
                 maxWidth="Infinity"/>
 
         <Region VBox.vgrow="ALWAYS"/>
-
     </VBox>
 
     <!-- ===== Content area ===== -->
@@ -71,9 +69,14 @@
                     <Label text="Clients can connect while the server is running."
                            styleClass="body-text"/>
                 </VBox>
-                <Label fx:id="portBadge"
-                       text="Port 8000 • Offline"
-                       styleClass="port-badge"/>
+                <VBox spacing="8">
+                    <Label fx:id="portBadge"
+                           text="HTTP • Port 8000 • Offline"
+                           styleClass="port-badge"/>
+                    <Label fx:id="socketBadge"
+                           text="WebSocket • Port 8001 • Offline"
+                           styleClass="port-badge"/>
+                </VBox>
             </HBox>
 
             <HBox alignment="CENTER_LEFT"
@@ -84,10 +87,10 @@
                 <VBox spacing="7"
                       HBox.hgrow="ALWAYS">
                     <Label fx:id="serverStatusTitle"
-                           text="Server is offline"
+                           text="Servers are offline"
                            styleClass="server-title"/>
                     <Label fx:id="serverStatusDescription"
-                           text="Start the server to allow clients to connect."
+                           text="Start the servers to allow clients to connect."
                            styleClass="body-text"/>
                 </VBox>
                 <Button fx:id="serverControlButton"
@@ -213,7 +216,7 @@
             </HBox>
         </VBox>
 
-        <!-- Products view (hidden until the nav item is clicked) -->
+        <!-- Products view -->
         <VBox fx:id="productsView"
               visible="false"
               managed="false">

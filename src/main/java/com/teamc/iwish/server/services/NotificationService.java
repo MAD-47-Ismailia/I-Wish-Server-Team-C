@@ -21,7 +21,9 @@ public class NotificationService {
         if (!doa.isItemCompleted(wishOwnerId, productId)) {
             return 0;
         }
-        return doa.notifyContributors(wishOwnerId, productId);
+        int toContributors = doa.notifyContributors(wishOwnerId, productId);
+        int toOwner = doa.notifyOwner(wishOwnerId, productId);
+        return toContributors + toOwner;
     }
 
     public List<Map<String, Object>> getUserNotifications(int userId) throws SQLException {
